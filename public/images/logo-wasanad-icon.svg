@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="أهل وسند — Wa Sanad">
+  <rect width="64" height="64" rx="16" fill="#0F6A5F"/>
+  <!-- Left & Right Supporting Hands Arc -->
+  <path d="M13 38C18 47 26 51 32 51C38 51 46 47 51 38" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M18 34C22 41 27 44 32 44C37 44 42 41 46 34" stroke="#EA7226" stroke-width="2.6" stroke-linecap="round" opacity="0.95"/>
+  <!-- Olive Leaves & Gift Ribbon Bow in Center -->
+  <path d="M32 34C27 29 21 26 19 20C25 20 30 24 32 30Z" fill="#FFFFFF"/>
+  <path d="M32 34C37 29 43 26 45 20C39 20 34 24 32 30Z" fill="#EA7226"/>
+  <!-- Warm Hope Seed -->
+  <circle cx="32" cy="17" r="4" fill="#EA7226"/>
+</svg>

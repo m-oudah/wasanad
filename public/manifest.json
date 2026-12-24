@@ -1,0 +1,11 @@
+{
+  "name": "أهل وسند — بوابة الموزع الميداني",
+  "short_name": "وسند موزع",
+  "start_url": "/distributor",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#0F6A5F",
+  "dir": "rtl",
+  "lang": "ar",
+  "description": "بوابة الموزع الميداني للتحقق الأعمى عبر Blind OTP لمنصة أهل وسند"
+}
