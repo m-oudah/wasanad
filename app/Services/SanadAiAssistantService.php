@@ -13,7 +13,7 @@ class SanadAiAssistantService
     ) {}
 
     /**
-     * Generate a helpful, bilingual (AR/EN) reply grounded in live Wa Sanad data.
+     * Generate a helpful, bilingual (AR/EN) reply grounded in live Hadeyati data.
      * Automatically uses Gemini API when GEMINI_API_KEY is configured, with a smart
      * live-database fallback so the chatbot always works seamlessly offline/locally.
      */
@@ -22,8 +22,8 @@ class SanadAiAssistantService
         $clean = trim($userMessage);
         if ($clean === '') {
             return $locale === 'ar'
-                ? 'أهلاً بك في مساعد أهل وسند الذكي! كيف يمكنني مساعدتك اليوم؟'
-                : 'Welcome to Wa Sanad AI Assistant! How can I help you today?';
+                ? 'أهلاً بك في مساعد هديتي الذكي! كيف يمكنني مساعدتك اليوم؟'
+                : 'Welcome to Hadeyati AI Assistant! How can I help you today?';
         }
 
         // Optional live Gemini API integration if user adds GEMINI_API_KEY in .env
@@ -45,7 +45,7 @@ class SanadAiAssistantService
                 ->map(fn (Item $i) => "- {$i->name_ar} ({$i->name_en}): " . $this->currencyService->format((float) $i->price_usd, $currency))
                 ->implode("\n");
 
-            $system = "You are the official AI assistant for Wa Sanad (أهل وسند - wasanad.com), a privacy-first dignified gifting platform serving all 5 Gaza Strip governorates (North, Gaza, Middle, Khan Yunis, Rafah). "
+            $system = "You are the official AI assistant for Hadeyati (هديتي - Hadeyati.com), a privacy-first dignified gifting platform serving all 5 Gaza Strip governorates (North, Gaza, Middle, Khan Yunis, Rafah). "
                 . "Key features: 4-step gifting checkout, 'I don't know a specific family' (Blind Pool with cooldown & strict privacy separation), Blind OTP Proof (no face photography, hashed OTP via SMS), payment via Stripe (bank card) or Jawwal Pay, currencies USD/EUR/JOD/ILS, and Organization bulk Excel portal. "
                 . "Reply concisely and warmly in " . ($locale === 'ar' ? 'Arabic' : 'English') . ".\nActive catalog:\n{$catalogSummary}";
 
@@ -83,8 +83,8 @@ class SanadAiAssistantService
             })->implode("\n");
 
             return $isAr
-                ? "إليك أبرز السلال والأصناف المتوفرة حالياً على أهل وسند:\n{$list}\n\nيمكنك اختيار أي صنف من الصفحة الرئيسية وإتمام الإهداء في 4 خطوات سهلة."
-                : "Here are the top baskets and items currently available on Wa Sanad:\n{$list}\n\nSelect any item on the homepage to complete your gift in 4 simple steps.";
+                ? "إليك أبرز السلال والأصناف المتوفرة حالياً على هديتي:\n{$list}\n\nيمكنك اختيار أي صنف من الصفحة الرئيسية وإتمام الإهداء في 4 خطوات سهلة."
+                : "Here are the top baskets and items currently available on Hadeyati:\n{$list}\n\nSelect any item on the homepage to complete your gift in 4 simple steps.";
         }
 
         // 2. Blind Pool ("I don't know a specific family")
@@ -97,8 +97,8 @@ class SanadAiAssistantService
         // 3. Blind OTP & Privacy
         if (preg_match('/(otp|خصوصي|كرام|تصوير|صور|توثيق|رمز|كود|privacy|verify|proof)/u', $lower)) {
             return $isAr
-                ? "في أهل وسند، الخصوصية أولاً: لا نُصوّر وجوه المستفيدين نهائياً. يتم التوثيق عبر نظام التحقق الأعمى (Blind OTP)؛ حيث يُرسل رمز سري عبر SMS للمستفيد فقط ويُخزّن مشفراً (Hashed)، وعند التسليم يقدمه المستفيد للموزع لتأكيد الاستلام بأمان تام."
-                : "Privacy comes first at Wa Sanad: zero face photography. Handover is verified via Blind OTP — a hashed private code sent via SMS exclusively to the recipient and checked blindly by the field distributor upon delivery.";
+                ? "في هديتي، الخصوصية أولاً: لا نُصوّر وجوه المستفيدين نهائياً. يتم التوثيق عبر نظام التحقق الأعمى (Blind OTP)؛ حيث يُرسل رمز سري عبر SMS للمستفيد فقط ويُخزّن مشفراً (Hashed)، وعند التسليم يقدمه المستفيد للموزع لتأكيد الاستلام بأمان تام."
+                : "Privacy comes first at Hadeyati: zero face photography. Handover is verified via Blind OTP — a hashed private code sent via SMS exclusively to the recipient and checked blindly by the field distributor upon delivery.";
         }
 
         // 4. Payment Methods (Stripe & Jawwal Pay) & Currencies
@@ -129,12 +129,12 @@ class SanadAiAssistantService
         // 7. Contact / Support / Greeting
         if (preg_match('/(تواصل|دعم|مساعد|شكوى|استفسار|هاتف|إيميل|ايميل|contact|support|help|hello|مرحبا|السلام)/u', $lower)) {
             return $isAr
-                ? "أهلاً بك في منصة أهل وسند! يسعدني مساعدتك في أي استفسار حول السلال، التوصيل، ميزة «لا أعرف عائلة معينة»، الدفع عبر Stripe أو جوال بي، أو بوابة المؤسسات. وللتواصل المباشر مع فريقنا يمكنك زيارة صفحة «تواصل معنا» أو مراسلتنا على info@wasanad.com."
-                : "Hello! Welcome to Wa Sanad. I can help you with baskets, delivery across Gaza, the Blind Pool feature, Stripe/Jawwal Pay payments, or organization campaigns. You can also reach our team directly via the Contact Us page or info@wasanad.com.";
+                ? "أهلاً بك في منصة هديتي! يسعدني مساعدتك في أي استفسار حول السلال، التوصيل، ميزة «لا أعرف عائلة معينة»، الدفع عبر Stripe أو جوال بي، أو بوابة المؤسسات. وللتواصل المباشر مع فريقنا يمكنك زيارة صفحة «تواصل معنا» أو مراسلتنا على info@hadeyati.com."
+                : "Hello! Welcome to Hadeyati. I can help you with baskets, delivery across Gaza, the Blind Pool feature, Stripe/Jawwal Pay payments, or organization campaigns. You can also reach our team directly via the Contact Us page or info@hadeyati.com.";
         }
 
         return $isAr
-            ? "شكراً لتواصلك مع مساعد أهل وسند الذكي. يمكنك سؤالي عن:\n• السلال والأصناف والأسعار المتوفرة\n• ميزة «لا أعرف عائلة معينة» والخصوصية (Blind OTP)\n• طرق الدفع (البطاقة البنكية Stripe أو جوال بي)\n• التوصيل لمحافظات قطاع غزة الخمس أو بوابة المؤسسات."
-            : "Thank you for messaging Wa Sanad AI Assistant! You can ask me about:\n• Available baskets, items & prices\n• “I don’t know a specific family” & Blind OTP privacy\n• Payment methods (Stripe or Jawwal Pay)\n• Delivery across all 5 Gaza governorates or Organization bulk orders.";
+            ? "شكراً لتواصلك مع مساعد هديتي الذكي. يمكنك سؤالي عن:\n• السلال والأصناف والأسعار المتوفرة\n• ميزة «لا أعرف عائلة معينة» والخصوصية (Blind OTP)\n• طرق الدفع (البطاقة البنكية Stripe أو جوال بي)\n• التوصيل لمحافظات قطاع غزة الخمس أو بوابة المؤسسات."
+            : "Thank you for messaging Hadeyati AI Assistant! You can ask me about:\n• Available baskets, items & prices\n• “I don’t know a specific family” & Blind OTP privacy\n• Payment methods (Stripe or Jawwal Pay)\n• Delivery across all 5 Gaza governorates or Organization bulk orders.";
     }
 }

@@ -1,23 +1,25 @@
 @php $isAr = app()->getLocale() === 'ar'; @endphp
 <div>
-    <!-- Hero Section: Warm Generosity, Giving & Dignified Gifting -->
+    <!-- Hero Section: Full-Bleed Half Photo with Diagonal Slanted Divider & Light Ornament Overlay -->
     <section class="relative bg-gradient-to-br from-[#073832] via-[#0F6A5F] to-[#17554C] text-white border-b border-sanad-primaryDark overflow-hidden">
+        <style>
+            @media (min-width: 1024px) {
+                .hero-slant-rtl {
+                    clip-path: polygon(0 0, 88% 0, 100% 100%, 0 100%);
+                }
+                .hero-slant-ltr {
+                    clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%);
+                }
+            }
+        </style>
+
         <!-- Warm Orange & Soft Teal Ambient Glows -->
-        <div aria-hidden="true" class="pointer-events-none absolute -top-28 -end-20 w-[440px] h-[440px] rounded-full bg-sanad-gold/30 blur-3xl animate-blob"></div>
-        <div aria-hidden="true" class="pointer-events-none absolute bottom-0 -start-24 w-96 h-96 rounded-full bg-[#147D70]/35 blur-3xl animate-blob-delayed"></div>
+        <div aria-hidden="true" class="pointer-events-none absolute -top-28 -start-20 w-[420px] h-[420px] rounded-full bg-sanad-gold/25 blur-3xl animate-blob"></div>
+        <div aria-hidden="true" class="pointer-events-none absolute bottom-0 start-1/4 w-80 h-80 rounded-full bg-[#147D70]/35 blur-3xl animate-blob-delayed"></div>
 
-        <!-- Subtle Large White Arabic-Islamic Geometric Ornament (Bottom Corner Only, Thicker Lines) -->
-        <svg aria-hidden="true" class="pointer-events-none absolute -bottom-44 -end-36 w-[680px] h-[680px] text-white opacity-[0.07]" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linejoin="round">
-            <rect x="34" y="34" width="132" height="132"/>
-            <rect x="34" y="34" width="132" height="132" transform="rotate(45 100 100)"/>
-            <rect x="60" y="60" width="80" height="80"/>
-            <rect x="60" y="60" width="80" height="80" transform="rotate(45 100 100)"/>
-            <rect x="80" y="80" width="40" height="40"/>
-            <rect x="80" y="80" width="40" height="40" transform="rotate(45 100 100)"/>
-        </svg>
-
-        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div class="lg:col-span-6 space-y-6 reveal-up is-visible">
+        <!-- Text Content Column (Right Half in RTL / Left Half in LTR) -->
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20">
+            <div class="w-full lg:w-[49%] lg:pe-8 space-y-6 reveal-up is-visible">
                 <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-sm border border-sanad-gold/70 text-white text-xs font-extrabold shadow-sm">
                     <span class="relative flex h-2.5 w-2.5">
                         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-sanad-gold opacity-80"></span>
@@ -70,39 +72,31 @@
                     </div>
                 </div>
             </div>
+        </div>
 
-            <!-- Real Editorial Hero Photograph with Warm Gift Overlays -->
-            <div class="lg:col-span-6 relative">
-                <div class="relative rounded-3xl p-2.5 bg-gradient-to-br from-sanad-gold/60 via-white/25 to-sanad-emerald/40 shadow-2xl shadow-black/35 animate-float-slow">
-                    <div class="rounded-[22px] overflow-hidden bg-sanad-primaryDark border border-white/20 aspect-[4/3] relative">
-                        <img src="{{ asset('images/hero-gifting.jpg') }}?v=4"
-                             onerror="this.src='{{ asset('images/hero-gifting.svg') }}'"
-                             alt="{{ $isAr ? 'عامل توصيل على دراجة كهربائية يسلّم كيس هدية مرتباً لطفل عند مدخل بيت في غزة عبر أهل وسند' : 'Palestinian courier on an electric bike handing a gift bag to a child at a Gaza home doorway via Wa Sanad' }}"
-                             class="w-full h-full object-cover hover:scale-105 transition duration-700">
-                        <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 via-black/20 to-transparent p-5">
-                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sanad-gold text-white text-[11px] font-extrabold shadow-sm">
-                                ✦ {{ $isAr ? 'هدية مغلّفة ببطاقة دعاء ومحبة' : 'Gift-wrapped with a personal prayer card' }}
-                            </div>
-                        </div>
-                    </div>
-                </div>
+        <!-- Full-Bleed Left-Half Photo (RTL) / Right-Half Photo (LTR) with Slanted Diagonal Divider -->
+        <div class="relative h-80 sm:h-96 lg:h-auto lg:absolute lg:inset-y-0 lg:end-0 lg:w-[51%] overflow-hidden {{ $isAr ? 'hero-slant-rtl' : 'hero-slant-ltr' }}">
+            <img src="{{ asset('images/hero-gifting.jpg') }}?v=7"
+                 onerror="this.src='{{ asset('images/hero-gifting.svg') }}'"
+                 alt="{{ $isAr ? 'عامل توصيل على دراجة كهربائية يسلّم كيس هدية مرتباً لطفل عند مدخل بيت في غزة عبر هديتي' : 'Palestinian courier on an electric bike handing a gift bag to a child at a Gaza home doorway via Hadeyati' }}"
+                 class="w-full h-full object-cover object-center">
 
-                <!-- Floating Dignity Pill Top -->
-                <div class="hidden sm:flex items-center gap-2.5 absolute -top-4 -start-4 bg-white px-4 py-2.5 rounded-2xl border border-sanad-gold/50 shadow-xl animate-float-reverse">
-                    <span class="w-9 h-9 rounded-xl bg-sanad-goldLight text-sanad-gold flex items-center justify-center text-base font-black">🎁</span>
-                    <div class="text-xs">
-                        <div class="font-extrabold text-sanad-primary">{{ $isAr ? 'الإهداء لا الاستجداء' : 'Gifting, Not Charity Pics' }}</div>
-                        <div class="text-[11px] text-slate-500">{{ $isAr ? 'بلا تصوير وجوه نهائياً' : 'Zero face photography' }}</div>
-                    </div>
-                </div>
+            <!-- Soft Edge & Bottom Tint for Blending -->
+            <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#073832]/60 via-transparent to-[#073832]/15"></div>
 
-                <!-- Floating Privacy Pill Bottom -->
-                <div class="hidden sm:flex items-center gap-2.5 absolute -bottom-4 -end-4 bg-white px-4 py-2.5 rounded-2xl border border-sanad-primary/30 shadow-xl animate-float-slow">
-                    <span class="w-9 h-9 rounded-xl bg-sanad-primaryLight text-sanad-primary flex items-center justify-center font-black">✓</span>
-                    <div class="text-xs">
-                        <div class="font-extrabold text-sanad-primary">{{ $isAr ? 'توثيق أعمى Blind OTP' : 'Blind OTP Proof' }}</div>
-                        <div class="text-[11px] text-slate-500">{{ $isAr ? 'تأكيد استلام آمن ومشفّر' : 'Encrypted handover proof' }}</div>
-                    </div>
+            <!-- Subtle Diagonal Orange Accent Line along the Slanted Divider -->
+            <svg aria-hidden="true" class="hidden lg:block pointer-events-none absolute inset-0 w-full h-full z-10" viewBox="0 0 100 100" preserveAspectRatio="none">
+                @if($isAr)
+                    <line x1="88" y1="0" x2="100" y2="100" stroke="#EA7226" stroke-width="0.9" stroke-opacity="0.85" />
+                @else
+                    <line x1="12" y1="0" x2="0" y2="100" stroke="#EA7226" stroke-width="0.9" stroke-opacity="0.85" />
+                @endif
+            </svg>
+
+            <!-- Caption Pill on Bottom of Photo -->
+            <div class="absolute bottom-5 start-6 lg:start-14 z-20">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sanad-gold/95 text-white text-xs font-extrabold shadow-lg">
+                    ✦ {{ $isAr ? 'هدية مغلّفة ببطاقة دعاء ومحبة' : 'Gift-wrapped with a personal prayer card' }}
                 </div>
             </div>
         </div>
@@ -115,7 +109,7 @@
                 <div class="w-12 h-12 rounded-2xl bg-sanad-gold text-white flex items-center justify-center text-xl shadow-md shrink-0">❤</div>
                 <div>
                     <div class="text-xs font-extrabold text-sanad-goldDark">
-                        {{ $isAr ? 'فلسفة العطاء الخفي في أهل وسند' : 'Our Discreet Generosity Philosophy' }}
+                        {{ $isAr ? 'فلسفة العطاء الخفي في هديتي' : 'Our Discreet Generosity Philosophy' }}
                     </div>
                     <p class="text-sm sm:text-base font-extrabold text-sanad-primary mt-0.5">
                         {{ __('wasanad.hadith') }}
@@ -294,11 +288,21 @@
         </div>
     </section>
 
-    <!-- How Wa Sanad Works + Interactive 5-Governorates Route Map -->
+    <!-- How Hadeyati Works + Interactive 5-Governorates Route Map -->
     <section id="how-it-works" class="mt-14 bg-gradient-to-b from-[#07342F] via-[#0B4A42] to-[#07342F] text-white py-20 relative overflow-hidden">
         <!-- Subtle Ambient Glows -->
         <div aria-hidden="true" class="pointer-events-none absolute -top-24 start-1/4 w-96 h-96 rounded-full bg-sanad-gold/10 blur-3xl"></div>
         <div aria-hidden="true" class="pointer-events-none absolute bottom-0 end-1/4 w-96 h-96 rounded-full bg-sanad-emerald/15 blur-3xl"></div>
+
+        <!-- Subtle Large White Arabic-Islamic Geometric Ornament -->
+        <svg aria-hidden="true" class="pointer-events-none absolute -top-40 -end-36 w-[660px] h-[660px] text-white opacity-[0.07]" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linejoin="round">
+            <rect x="34" y="34" width="132" height="132"/>
+            <rect x="34" y="34" width="132" height="132" transform="rotate(45 100 100)"/>
+            <rect x="60" y="60" width="80" height="80"/>
+            <rect x="60" y="60" width="80" height="80" transform="rotate(45 100 100)"/>
+            <rect x="80" y="80" width="40" height="40"/>
+            <rect x="80" y="80" width="40" height="40" transform="rotate(45 100 100)"/>
+        </svg>
 
         <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
             <!-- Part 1: 3 Animated SVG Icon Step Cards -->
@@ -443,8 +447,8 @@
                 ];
             @endphp
 
-            <div x-data="{ activeRegion: 'europe' }" class="space-y-10 pt-4 reveal-up">
-                <div class="grid items-center gap-8 lg:grid-cols-12">
+            <div x-data="{ activeRegion: 'europe', hoveredNode: null }" class="pt-4 reveal-up">
+                <div class="grid items-stretch gap-8 lg:grid-cols-12">
                     {{-- Headlines & Interactive Regions --}}
                     <div class="space-y-5 lg:col-span-6">
                         <div>
@@ -461,8 +465,8 @@
                             </h3>
                             <p class="mt-2.5 text-sm leading-relaxed text-emerald-100/80 font-medium">
                                 {{ $isAr
-                                    ? 'أهل وسند ليس مجرد توصيل؛ بل جسر إنساني يربط قلوب المانحين في الخارج بأسرٍ في محافظات غزة الخمس بسرّية تامة وحفظ كامل للكرامة.'
-                                    : 'Wa Sanad is more than delivery — it is a dignified solidarity bridge connecting donors worldwide with families across all 5 Gaza governorates in complete privacy.' }}
+                                    ? 'هديتي ليس مجرد توصيل؛ بل جسر إنساني يربط قلوب المانحين في الخارج بأسرٍ في محافظات غزة الخمس بسرّية تامة وحفظ كامل للكرامة.'
+                                    : 'Hadeyati is more than delivery — it is a dignified solidarity bridge connecting donors worldwide with families across all 5 Gaza governorates in complete privacy.' }}
                             </p>
                         </div>
 
@@ -485,70 +489,234 @@
                         </div>
                     </div>
 
-                    {{-- Cross-Border World-to-Gaza SVG Bridge + Family Icons --}}
-                    <div class="rounded-2xl border border-emerald-200/20 bg-[#0b4a42]/75 p-4 sm:p-6 lg:col-span-6 shadow-xl">
-                        <div class="mb-2 flex items-center justify-between text-xs text-emerald-100/75 font-bold">
-                            <span>{{ $isAr ? 'جسر الإهداء العالمي ← غزة' : 'Global Gifting Bridge → Gaza' }}</span>
+                    {{-- Full-Width Accurate World Map with Animated Cross-Border Gifting Arcs to Palestine / Gaza --}}
+                    <div class="rounded-2xl border border-emerald-200/20 bg-[#0b4a42]/80 p-4 sm:p-5 lg:col-span-6 shadow-xl flex flex-col justify-between h-full">
+                        <div class="mb-3 flex items-center justify-between text-xs text-emerald-100/80 font-bold">
+                            <span>{{ $isAr ? 'جسر الإهداء من دول العالم ← فلسطين (غزة)' : 'Global Gifting Bridge → Palestine (Gaza)' }}</span>
                             <span class="text-[#EA7226] font-extrabold">{{ $isAr ? 'خصوصية محمية' : 'Privacy Protected' }}</span>
                         </div>
 
-                        <svg viewBox="0 0 460 400" class="w-full select-none" role="img" aria-label="{{ $isAr ? 'أسهم إهداء من العالم إلى أسر في محافظات غزة الخمس' : 'Gifting arcs from around the world to families across Gaza' }}">
+                        <div class="flex-1 flex items-center rounded-xl bg-[#07342F] border border-emerald-200/15 overflow-hidden">
+                        <svg viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet" class="w-full h-full select-none" role="img" aria-label="{{ $isAr ? 'خريطة العالم تظهر أسهم الإهداء من دول مختلفة نحو فلسطين وقطاع غزة' : 'World map showing gifting arcs from around the world to Palestine and Gaza' }}">
                             <defs>
                                 <marker id="wasanadArrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                                     <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#EA7226" />
                                 </marker>
+                                <radialGradient id="gazaGlow" cx="50%" cy="50%" r="50%">
+                                    <stop offset="0%" stop-color="#EA7226" stop-opacity="0.55"/>
+                                    <stop offset="100%" stop-color="#EA7226" stop-opacity="0"/>
+                                </radialGradient>
                             </defs>
 
-                            {{-- Stylized Gaza Strip Outline --}}
-                            <path d="M362 55 L402 82 L372 175 L348 255 L322 332 L286 382 L242 356 L272 282 L302 195 L328 112 Z"
-                                  fill="#0F6A5F" fill-opacity="0.55" stroke="#5eead4" stroke-opacity="0.45" stroke-width="2" />
+                            {{-- Subtle Ocean Graticule Grid --}}
+                            <g stroke="#5eead4" stroke-opacity="0.07" stroke-width="1" stroke-dasharray="4 6">
+                                <line x1="0" y1="125" x2="1000" y2="125"/>
+                                <line x1="0" y1="250" x2="1000" y2="250"/>
+                                <line x1="0" y1="375" x2="1000" y2="375"/>
+                                <line x1="250" y1="0" x2="250" y2="500"/>
+                                <line x1="500" y1="0" x2="500" y2="500"/>
+                                <line x1="750" y1="0" x2="750" y2="500"/>
+                            </g>
 
-                            {{-- Flowing Gift Arcs From World Regions to Gaza --}}
-                            @foreach ($regions as $r)
-                                @php
-                                    $target = $r['id'] === 'gulf' ? [355, 92] : ($r['id'] === 'europe' ? [325, 200] : [282, 330]);
-                                    $ctrlX = 195;
-                                    $ctrlY = $r['y'] - 38;
-                                @endphp
-                                <path d="M {{ $r['x'] + 18 }} {{ $r['y'] }} Q {{ $ctrlX }} {{ $ctrlY }} {{ $target[0] - 16 }} {{ $target[1] }}"
-                                      fill="none" stroke="#EA7226" stroke-width="2.4"
+                            {{-- Geographically Accurate World Map Continents --}}
+                            <g fill="#147D70" fill-opacity="0.48" stroke="#5eead4" stroke-opacity="0.35" stroke-width="1.2" stroke-linejoin="round">
+                                {{-- North America --}}
+                                <path d="M72 86 L128 62 L195 54 L268 60 L306 88 L294 116 L262 128 L272 152 L248 182 L222 192 L205 216 L216 232 L198 242 L176 226 L160 198 L138 184 L118 158 L98 138 L76 112 Z"/>
+                                {{-- Greenland --}}
+                                <path d="M332 34 L394 28 L424 52 L404 92 L366 98 L342 74 Z"/>
+                                {{-- South America --}}
+                                <path d="M236 254 L274 252 L318 278 L346 312 L334 358 L306 404 L286 446 L268 452 L258 416 L252 362 L234 316 L224 278 Z"/>
+                                {{-- Europe --}}
+                                <path d="M454 148 L462 122 L488 108 L498 82 L528 64 L568 68 L592 92 L584 124 L562 142 L538 152 L516 144 L498 158 L472 156 Z"/>
+                                {{-- UK & Ireland --}}
+                                <path d="M452 104 L466 96 L472 114 L456 122 Z"/>
+                                {{-- Africa --}}
+                                <path d="M454 182 L508 172 L556 184 L582 198 L602 238 L628 264 L612 314 L588 358 L566 404 L538 412 L518 372 L506 324 L484 282 L454 268 L434 236 L438 202 Z"/>
+                                {{-- Madagascar --}}
+                                <path d="M622 338 L634 334 L636 368 L620 374 Z"/>
+                                {{-- Middle East & Arabian Peninsula --}}
+                                <path d="M582 192 L614 188 L652 214 L668 242 L642 266 L612 262 L592 224 Z"/>
+                                {{-- Asia (Russia, Central, South & East Asia) --}}
+                                <path d="M584 124 L616 74 L696 58 L792 64 L886 82 L916 112 L884 146 L856 178 L832 218 L792 238 L762 254 L738 228 L718 262 L696 248 L678 214 L652 214 L614 188 L588 168 Z"/>
+                                {{-- Japan --}}
+                                <path d="M874 156 L888 144 L896 168 L880 184 Z"/>
+                                {{-- Indonesia / Maritime SE Asia --}}
+                                <path d="M768 278 L804 284 L832 292 L826 304 L782 296 Z"/>
+                                {{-- Australia --}}
+                                <path d="M786 334 L848 322 L898 346 L908 392 L878 424 L828 416 L788 392 L776 362 Z"/>
+                                {{-- New Zealand --}}
+                                <path d="M936 418 L952 406 L958 428 L940 438 Z"/>
+                            </g>
+
+                            {{-- Palestine / Gaza Glowing Beacon on Eastern Mediterranean --}}
+                            <g class="cursor-pointer"
+                               @mouseenter="hoveredNode = 'palestine'"
+                               @mouseleave="hoveredNode = null">
+                                <circle cx="585" cy="196" r="34" fill="url(#gazaGlow)"/>
+                                <circle cx="585" cy="196" r="14" fill="none" stroke="#EA7226" stroke-width="2" class="wasanad-node-ripple"/>
+                                <circle cx="585" cy="196"
+                                        :r="hoveredNode === 'palestine' ? 12 : 7"
+                                        fill="#EA7226" stroke="#FFFFFF" stroke-width="2.2"
+                                        style="transition: r 200ms ease;"/>
+                                <rect x="525" y="152" width="120" height="26" rx="13" fill="#093832" stroke="#EA7226" stroke-width="1.6"/>
+                                <text x="585" y="169" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800">
+                                    {{ $isAr ? 'فلسطين • غزة' : 'Palestine • Gaza' }}
+                                </text>
+                            </g>
+
+                            {{-- Animated Gifting Arcs & Full-Name Interactive Nodes (No Abbreviations) --}}
+                            @php
+                                $mapNodes = [
+                                    [
+                                        'id' => 'americas',
+                                        'region' => 'americas',
+                                        'name' => $isAr ? 'الولايات المتحدة' : 'United States',
+                                        'cx' => 198,
+                                        'cy' => 164,
+                                        'arc' => 'M 206 160 Q 395 62 578 192',
+                                        'labelY' => 194,
+                                        'pillW' => 152,
+                                        'hoverPillW' => 198,
+                                    ],
+                                    [
+                                        'id' => 'europe',
+                                        'region' => 'europe',
+                                        'name' => $isAr ? 'أوروبا' : 'Europe',
+                                        'cx' => 506,
+                                        'cy' => 114,
+                                        'arc' => 'M 512 118 Q 554 134 580 188',
+                                        'labelY' => 88,
+                                        'pillW' => 86,
+                                        'hoverPillW' => 136,
+                                    ],
+                                    [
+                                        'id' => 'gulf',
+                                        'region' => 'gulf',
+                                        'name' => $isAr ? 'الخليج العربي' : 'Arab Gulf',
+                                        'cx' => 648,
+                                        'cy' => 246,
+                                        'arc' => 'M 640 240 Q 620 208 593 199',
+                                        'labelY' => 278,
+                                        'pillW' => 126,
+                                        'hoverPillW' => 176,
+                                    ],
+                                    [
+                                        'id' => 'asia',
+                                        'region' => 'asia',
+                                        'name' => $isAr ? 'آسيا' : 'Asia',
+                                        'cx' => 800,
+                                        'cy' => 206,
+                                        'arc' => 'M 792 204 Q 695 148 594 193',
+                                        'labelY' => 236,
+                                        'pillW' => 76,
+                                        'hoverPillW' => 124,
+                                    ],
+                                    [
+                                        'id' => 'australia',
+                                        'region' => 'australia',
+                                        'name' => $isAr ? 'أستراليا' : 'Australia',
+                                        'cx' => 844,
+                                        'cy' => 362,
+                                        'arc' => 'M 836 356 Q 732 292 592 204',
+                                        'labelY' => 394,
+                                        'pillW' => 96,
+                                        'hoverPillW' => 148,
+                                    ],
+                                ];
+                            @endphp
+
+                            {{-- Arcs Layer --}}
+                            @foreach($mapNodes as $node)
+                                <path d="{{ $node['arc'] }}"
+                                      fill="none"
+                                      stroke="#EA7226"
+                                      :stroke-width="hoveredNode === '{{ $node['id'] }}' ? 3.8 : 2.4"
                                       marker-end="url(#wasanadArrow)"
                                       class="wasanad-arc-dash"
-                                      :opacity="activeRegion === '{{ $r['id'] }}' ? '1' : '0.4'" />
-                                <g class="cursor-pointer" @mouseenter="activeRegion = '{{ $r['id'] }}'" @click="activeRegion = '{{ $r['id'] }}'">
-                                    <circle cx="{{ $r['x'] }}" cy="{{ $r['y'] }}" r="16" fill="#0c4f47" stroke="#EA7226" stroke-width="2" />
-                                    <text x="{{ $r['x'] }}" y="{{ $r['y'] + 3.5 }}" text-anchor="middle" fill="#fff" font-size="9" font-weight="800">
-                                        {{ $r['code'] }}
-                                    </text>
+                                      :opacity="(hoveredNode === '{{ $node['id'] }}' || activeRegion === '{{ $node['region'] }}') ? '1' : '0.45'"
+                                      style="transition: opacity 200ms ease, stroke-width 200ms ease;"/>
+                            @endforeach
+
+                            {{-- Interactive Country Nodes Layer --}}
+                            @foreach($mapNodes as $node)
+                                <g class="cursor-pointer"
+                                   @mouseenter="hoveredNode = '{{ $node['id'] }}'; activeRegion = '{{ $node['region'] }}'"
+                                   @mouseleave="hoveredNode = null"
+                                   @click="activeRegion = '{{ $node['region'] }}'">
+                                    {{-- Hover Halo --}}
+                                    <circle cx="{{ $node['cx'] }}" cy="{{ $node['cy'] }}"
+                                            :r="hoveredNode === '{{ $node['id'] }}' ? 24 : 0"
+                                            fill="#EA7226" fill-opacity="0.28"
+                                            style="transition: r 220ms ease;"/>
+                                    {{-- Main Interactive Dot (Enlarges on Hover) --}}
+                                    <circle cx="{{ $node['cx'] }}" cy="{{ $node['cy'] }}"
+                                            :r="hoveredNode === '{{ $node['id'] }}' ? 15 : 8.5"
+                                            fill="#EA7226"
+                                            stroke="#FFFFFF"
+                                            :stroke-width="hoveredNode === '{{ $node['id'] }}' ? 3 : 2"
+                                            style="transition: r 200ms ease, stroke-width 200ms ease;"/>
+                                    {{-- Default Country Name Label (Hidden when Enlarged Hover Pill Shows) --}}
+                                    <g x-show="hoveredNode !== '{{ $node['id'] }}'">
+                                        <rect x="{{ $node['cx'] - ($node['pillW'] / 2) }}"
+                                              y="{{ $node['labelY'] - 15 }}"
+                                              width="{{ $node['pillW'] }}"
+                                              height="24"
+                                              rx="12"
+                                              fill="#093832"
+                                              fill-opacity="0.92"
+                                              stroke="#EA7226"
+                                              stroke-opacity="0.6"
+                                              stroke-width="1.2"/>
+                                        <text x="{{ $node['cx'] }}" y="{{ $node['labelY'] + 2 }}"
+                                              text-anchor="middle"
+                                              fill="#FFFFFF"
+                                              font-size="13.5"
+                                              font-weight="800">{{ $node['name'] }}</text>
+                                    </g>
                                 </g>
                             @endforeach
 
-                            {{-- Glowing Family Icons Across the 5 Governorates --}}
-                            @foreach ($gazaClusters as $c)
-                                <g class="wasanad-family-pop"
-                                   :opacity="activeRegion === '{{ $c['region'] }}' ? '1' : '0.68'"
-                                   transform="translate({{ $c['cx'] - 14 }}, {{ $c['cy'] - 14 }})">
-                                    <circle cx="14" cy="14" r="14" fill="#093832" stroke="#EA7226" stroke-width="1.6" />
-                                    <circle cx="10" cy="11" r="2.2" fill="#ecfdf5" />
-                                    <path d="M6.5 19c0-2.1 1.6-3.5 3.5-3.5s3.5 1.4 3.5 3.5" fill="none" stroke="#ecfdf5" stroke-width="1.5" stroke-linecap="round" />
-                                    <circle cx="18.5" cy="12.5" r="1.8" fill="#EA7226" />
-                                    <path d="M16 19c0-1.6 1.1-2.8 2.5-2.8s2.5 1.2 2.5 2.8" fill="none" stroke="#EA7226" stroke-width="1.5" stroke-linecap="round" />
-                                    <text x="34" y="18" fill="#ecfdf5" font-size="11.5" font-weight="700" text-anchor="start" direction="ltr">{{ $c['name'] }}</text>
+                            {{-- Enlarged Large-Font Hover Country Name Layer (Always on Top) --}}
+                            @foreach($mapNodes as $node)
+                                <g x-show="hoveredNode === '{{ $node['id'] }}'"
+                                   style="display: none;"
+                                   class="pointer-events-none">
+                                    <rect x="{{ $node['cx'] - ($node['hoverPillW'] / 2) }}"
+                                          y="{{ $node['labelY'] - 22 }}"
+                                          width="{{ $node['hoverPillW'] }}"
+                                          height="40"
+                                          rx="20"
+                                          fill="#07342F"
+                                          stroke="#EA7226"
+                                          stroke-width="2.6"/>
+                                    <text x="{{ $node['cx'] }}" y="{{ $node['labelY'] + 5 }}"
+                                          text-anchor="middle"
+                                          fill="#FFFFFF"
+                                          font-size="22"
+                                          font-weight="900">{{ $node['name'] }}</text>
                                 </g>
                             @endforeach
+
+                            {{-- Enlarged Hover Label for Palestine • Gaza --}}
+                            <g x-show="hoveredNode === 'palestine'"
+                               style="display: none;"
+                               class="pointer-events-none">
+                                <rect x="490" y="138" width="190" height="40" rx="20" fill="#07342F" stroke="#EA7226" stroke-width="2.6"/>
+                                <text x="585" y="165" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="900">
+                                    {{ $isAr ? 'فلسطين • غزة' : 'Palestine • Gaza' }}
+                                </text>
+                            </g>
                         </svg>
-                    </div>
-                </div>
-
-                <!-- 3 Impact Cards (Impact, Not Shipping) -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-                    @foreach($impactPillars as $pillar)
-                        <div class="rounded-2xl border border-emerald-200/15 bg-[#0c4f47]/55 p-5 space-y-1.5">
-                            <span class="inline-block text-[11px] font-extrabold text-[#EA7226]">✦ {{ $pillar['tag'] }}</span>
-                            <h4 class="text-base font-extrabold text-white">{{ $pillar['title'] }}</h4>
-                            <p class="text-xs text-emerald-100/80 leading-relaxed font-medium">{{ $pillar['desc'] }}</p>
                         </div>
-                    @endforeach
+
+                        <div class="mt-3 flex flex-wrap items-center justify-center gap-2 text-[11px] font-bold text-emerald-100/80">
+                            <span class="px-2.5 py-0.5 rounded-full bg-white/10">{{ $isAr ? 'الشمال' : 'North' }}</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-white/10">{{ $isAr ? 'غزة' : 'Gaza' }}</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-white/10">{{ $isAr ? 'الوسطى' : 'Middle' }}</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-white/10">{{ $isAr ? 'خانيونس' : 'Khan Yunis' }}</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-white/10">{{ $isAr ? 'رفح' : 'Rafah' }}</span>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -639,7 +807,7 @@
             @php
                 $faqs = [
                     [
-                        'q' => $isAr ? 'كيف تضمن منصة أهل وسند خصوصية وكرامة المستفيد؟' : 'How does Wa Sanad protect recipient dignity and privacy?',
+                        'q' => $isAr ? 'كيف تضمن منصة هديتي خصوصية وكرامة المستفيد؟' : 'How does Hadeyati protect recipient dignity and privacy?',
                         'a' => $isAr
                             ? 'تعتمد المنصة فلسفة «الإهداء لا الاستجداء» ومبدأ الخصوصية أولاً: لا يتم تصوير وجوه المستفيدين نهائياً، وجميع بياناتهم مشفّرة بالكامل. يتم إثبات التسليم عبر نظام التحقق الأعمى (Blind OTP) حيث يصل رمز سري عبر SMS للمستفيد فقط ويؤكده الموزع عند الاستلام دون أن يراه مسبقاً.'
                             : 'We follow a strict Privacy-First dignity model: zero face photography, encrypted recipient PII, and Blind OTP Proof where a hashed private code is sent via SMS solely to the recipient and verified at handover.',
@@ -653,8 +821,8 @@
                     [
                         'q' => $isAr ? 'ما هي المحافظات التي تغطيها المنصة وهل توجد نقاط استلام مجانية؟' : 'Which governorates are covered and are pickup points available?',
                         'a' => $isAr
-                            ? 'تغطي منصة أهل وسند كافة محافظات قطاع غزة الخمس: شمال غزة، غزة، المحافظة الوسطى، خانيونس، ورفح. يمكنك اختيار التوصيل المباشر لعنوان المستفيد بتسعيرة هرمية واضحة، أو الاستلام من إحدى نقاط التسليم الكريمة مجاناً.'
-                            : 'Wa Sanad covers all 5 Gaza Strip governorates (North Gaza, Gaza, Middle Area, Khan Yunis, and Rafah) with both direct delivery and free dignified pickup hubs.',
+                            ? 'تغطي منصة هديتي كافة محافظات قطاع غزة الخمس: شمال غزة، غزة، المحافظة الوسطى، خانيونس، ورفح. يمكنك اختيار التوصيل المباشر لعنوان المستفيد بتسعيرة هرمية واضحة، أو الاستلام من إحدى نقاط التسليم الكريمة مجاناً.'
+                            : 'Hadeyati covers all 5 Gaza Strip governorates (North Gaza, Gaza, Middle Area, Khan Yunis, and Rafah) with both direct delivery and free dignified pickup hubs.',
                     ],
                     [
                         'q' => $isAr ? 'ما هي طرق الدفع والعملات المتاحة على المنصة؟' : 'What payment methods and currencies are supported?',
@@ -665,11 +833,11 @@
                     [
                         'q' => $isAr ? 'هل يمكنني إخفاء اسمي عند إرسال الهدية؟' : 'Can I hide my name when sending a gift?',
                         'a' => $isAr
-                            ? 'نعم بكل تأكيد. في الخطوة الثالثة (طريقة التغليف وبطاقة الإهداء) يمكنك تفعيل خيار «إخفاء اسم المرسل عن المستفيد (صدقة خفية)»، وستصل الهدية مرفقة ببطاقة تحمل عبارة «هدية كريمة من أهل وسند» دون إظهار اسمك.'
-                            : 'Yes. In Step 3 (Packaging & Gift Card), simply check “Hide my name from the recipient” so the gift arrives discreetly from Wa Sanad.',
+                            ? 'نعم بكل تأكيد. في الخطوة الثالثة (طريقة التغليف وبطاقة الإهداء) يمكنك تفعيل خيار «إخفاء اسم المرسل عن المستفيد (صدقة خفية)»، وستصل الهدية مرفقة ببطاقة تحمل عبارة «هدية كريمة من هديتي» دون إظهار اسمك.'
+                            : 'Yes. In Step 3 (Packaging & Gift Card), simply check “Hide my name from the recipient” so the gift arrives discreetly from Hadeyati.',
                     ],
                     [
-                        'q' => $isAr ? 'كيف تستفيد المؤسسات والمبادرون من منصة أهل وسند؟' : 'How can organizations & initiatives run bulk campaigns?',
+                        'q' => $isAr ? 'كيف تستفيد المؤسسات والمبادرون من منصة هديتي؟' : 'How can organizations & initiatives run bulk campaigns?',
                         'a' => $isAr
                             ? 'توفر لوحة المؤسسة / المبادر إنشاء الحملات بالاختيار المباشر (Checkbox) والفلاتر، مع معالج استيراد ومطابقة ملفات Excel، متابعة التسليم لحظياً، وتقارير إغلاق تفصل بوضوح بين Blind OTP والتسليم الاستثنائي.'
                             : 'Organizations get a dedicated dashboard with checkbox campaign building, an Excel matching wizard, live delivery tracking, and auditable closure reports.',

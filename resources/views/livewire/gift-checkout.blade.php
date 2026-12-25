@@ -203,18 +203,31 @@
                 </a>
             </div>
 
-            <!-- 5-Step Progress Indicator -->
+            <!-- Dynamic Step Progress Indicator (4 steps for Blind Pool, 5 steps for Specific Recipient) -->
             @php
-                $steps = [
-                    1 => app()->getLocale() === 'ar' ? 'تخصيص السلة' : 'Customize Basket',
-                    2 => app()->getLocale() === 'ar' ? 'بيانات المستفيد' : 'Recipient',
-                    3 => app()->getLocale() === 'ar' ? 'عنوان التسليم' : 'Delivery Address',
-                    4 => app()->getLocale() === 'ar' ? 'طريقة التغليف' : 'Packaging',
-                    5 => app()->getLocale() === 'ar' ? 'الدفع والتأكيد' : 'Payment',
-                ];
+                $isBlindPool = $fulfillmentMode === 'blind_pool';
+                $totalDisplaySteps = $isBlindPool ? 4 : 5;
+                $steps = $isBlindPool
+                    ? [
+                        ['internal' => 1, 'display' => 1, 'label' => app()->getLocale() === 'ar' ? 'تخصيص السلة' : 'Customize Basket'],
+                        ['internal' => 2, 'display' => 2, 'label' => app()->getLocale() === 'ar' ? 'بيانات المستفيد' : 'Recipient'],
+                        ['internal' => 4, 'display' => 3, 'label' => app()->getLocale() === 'ar' ? 'طريقة التغليف' : 'Packaging'],
+                        ['internal' => 5, 'display' => 4, 'label' => app()->getLocale() === 'ar' ? 'الدفع والتأكيد' : 'Payment'],
+                    ]
+                    : [
+                        ['internal' => 1, 'display' => 1, 'label' => app()->getLocale() === 'ar' ? 'تخصيص السلة' : 'Customize Basket'],
+                        ['internal' => 2, 'display' => 2, 'label' => app()->getLocale() === 'ar' ? 'بيانات المستفيد' : 'Recipient'],
+                        ['internal' => 3, 'display' => 3, 'label' => app()->getLocale() === 'ar' ? 'عنوان التسليم' : 'Delivery Address'],
+                        ['internal' => 4, 'display' => 4, 'label' => app()->getLocale() === 'ar' ? 'طريقة التغليف' : 'Packaging'],
+                        ['internal' => 5, 'display' => 5, 'label' => app()->getLocale() === 'ar' ? 'الدفع والتأكيد' : 'Payment'],
+                    ];
             @endphp
-            <div class="mt-6 grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-                @foreach($steps as $num => $label)
+            <div class="mt-6 grid grid-cols-2 {{ $isBlindPool ? 'sm:grid-cols-4' : 'sm:grid-cols-5' }} gap-2.5">
+                @foreach($steps as $s)
+                    @php
+                        $num = $s['internal'];
+                        $displayNum = $s['display'];
+                    @endphp
                     <button type="button"
                             wire:click="goToStep({{ $num }})"
                             @disabled($num >= $currentStep)
@@ -228,9 +241,9 @@
                             {{ $currentStep === $num
                                 ? 'bg-sanad-gold text-white'
                                 : ($num < $currentStep ? 'bg-sanad-emerald text-white' : 'bg-white/15 text-white') }}">
-                            {{ $num < $currentStep ? '✓' : $num }}
+                            {{ $num < $currentStep ? '✓' : $displayNum }}
                         </span>
-                        <span class="text-xs font-extrabold leading-tight">{{ $label }}</span>
+                        <span class="text-xs font-extrabold leading-tight">{{ $s['label'] }}</span>
                     </button>
                 @endforeach
             </div>
@@ -275,7 +288,7 @@
                         <div class="space-y-5">
                             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-sanad-border pb-4">
                                 <div>
-                                    <span class="text-xs font-extrabold text-sanad-gold">{{ $isAr ? 'الخطوة 1 من 5' : 'Step 1 of 5' }}</span>
+                                    <span class="text-xs font-extrabold text-sanad-gold">{{ $isAr ? "الخطوة 1 من {$totalDisplaySteps}" : "Step 1 of {$totalDisplaySteps}" }}</span>
                                     <h2 class="text-xl font-black text-sanad-primary mt-0.5">
                                         {{ $isAr ? 'أصناف السلة وتخصيص المحتويات' : 'Customize Basket Contents & Quantities' }}
                                     </h2>
@@ -294,15 +307,15 @@
                                 @forelse($customComponents as $idx => $comp)
                                     @php $rowTotalUsd = ((float) $comp['unit_price_usd']) * max(1, (int) $comp['qty']); @endphp
                                     <div class="rounded-2xl border border-sanad-border bg-sanad-surface/80 p-4 flex flex-wrap items-center justify-between gap-4 hover:border-sanad-primary/40 transition">
-                                        <div class="min-w-0 flex-1">
-                                            <div class="font-extrabold text-sm text-sanad-primary">
+                                        <div class="min-w-0 flex-1 flex flex-wrap items-center gap-2">
+                                            <span class="font-extrabold text-sm text-sanad-primary">
                                                 {{ $isAr ? $comp['label_ar'] : $comp['label_en'] }}
-                                            </div>
-                                            <div class="text-xs text-slate-500 mt-0.5 flex items-center gap-2">
-                                                <span>{{ $isAr ? $comp['unit_label_ar'] : $comp['unit_label_en'] }}</span>
-                                                <span>•</span>
-                                                <span class="ltr-num font-bold text-sanad-slate">{{ $currencyService->format((float) $comp['unit_price_usd'], $currency) }}</span>
-                                            </div>
+                                            </span>
+                                            @if(!empty($isAr ? $comp['unit_label_ar'] : $comp['unit_label_en']))
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-slate-200/80 border border-slate-300/70 text-[11px] font-bold text-slate-600">
+                                                    {{ $isAr ? $comp['unit_label_ar'] : $comp['unit_label_en'] }}
+                                                </span>
+                                            @endif
                                         </div>
 
                                         <!-- Quantity Stepper -->
@@ -335,17 +348,76 @@
                                 @endforelse
                             </div>
 
-                            <!-- Add Extra Essential Item to Basket -->
+                            <!-- Add Extra Essential Item to Basket (Searchable Dropdown) -->
                             @if($addonItems->isNotEmpty())
-                                <div class="rounded-2xl bg-sanad-goldLight/60 border border-sanad-gold/40 p-4 flex flex-wrap items-center gap-3">
-                                    <select wire:model="extraAddonItemId" class="flex-1 min-w-[200px] rounded-xl border border-sanad-border bg-white px-3.5 py-2.5 text-xs font-bold">
-                                        <option value="">+ {{ $isAr ? 'أضف صنفاً إضافياً للسلة (اختياري)...' : 'Add an extra essential item (optional)...' }}</option>
-                                        @foreach($addonItems as $addon)
-                                            <option value="{{ $addon->id }}">
-                                                {{ $addon->localized('name') }} (+{{ $currencyService->format((float) $addon->price_usd, $currency) }})
-                                            </option>
-                                        @endforeach
-                                    </select>
+                                @php
+                                    $addonDropdownItems = $addonItems->map(fn ($addon) => [
+                                        'id' => $addon->id,
+                                        'name' => $addon->localized('name'),
+                                        'search' => mb_strtolower($addon->name_ar . ' ' . $addon->name_en),
+                                        'price' => $currencyService->format((float) $addon->price_usd, $currency),
+                                    ])->values();
+                                @endphp
+                                <div class="rounded-2xl bg-sanad-goldLight/60 border border-sanad-gold/40 p-4 flex flex-wrap items-center gap-3"
+                                     x-data="{
+                                        open: false,
+                                        search: '',
+                                        items: @js($addonDropdownItems),
+                                        selectedId: @entangle('extraAddonItemId'),
+                                        get filtered() {
+                                            const q = this.search.trim().toLowerCase();
+                                            if (!q) return this.items;
+                                            return this.items.filter(i => i.search.includes(q));
+                                        },
+                                        get selectedLabel() {
+                                            const found = this.items.find(i => String(i.id) === String(this.selectedId));
+                                            return found ? `${found.name} (+${found.price})` : '';
+                                        },
+                                        pick(item) {
+                                            this.selectedId = item.id;
+                                            this.open = false;
+                                            this.search = '';
+                                        }
+                                     }"
+                                     @click.outside="open = false">
+                                    <div class="relative flex-1 min-w-[220px]">
+                                        <button type="button"
+                                                @click="open = !open; if (open) { $nextTick(() => $refs.addonSearchInput.focus()) }"
+                                                class="w-full rounded-xl border border-sanad-border bg-white px-3.5 py-2.5 text-xs font-bold flex items-center justify-between gap-2 text-start hover:border-sanad-primary transition">
+                                            <span class="truncate" :class="selectedLabel ? 'text-sanad-primary' : 'text-slate-500'"
+                                                  x-text="selectedLabel || '+ {{ $isAr ? 'أضف صنفاً إضافياً للسلة (اختياري)...' : 'Add an extra essential item (optional)...' }}'"></span>
+                                            <span class="text-slate-400 text-[10px] shrink-0 transition-transform" :class="open ? 'rotate-180' : ''">▾</span>
+                                        </button>
+
+                                        <div x-show="open" x-transition.opacity
+                                             style="display: none;"
+                                             class="absolute top-full mt-1.5 inset-x-0 z-40 rounded-2xl border border-sanad-border bg-white shadow-2xl overflow-hidden">
+                                            <div class="p-2 border-b border-sanad-border bg-sanad-surface">
+                                                <input type="text"
+                                                       x-ref="addonSearchInput"
+                                                       x-model="search"
+                                                       placeholder="🔍 {{ $isAr ? 'ابحث عن صنف بالاسم...' : 'Search item by name...' }}"
+                                                       class="w-full rounded-xl border border-sanad-border bg-white px-3 py-2 text-xs font-semibold focus:outline-none focus:border-sanad-primary">
+                                            </div>
+                                            <ul class="max-h-52 overflow-y-auto divide-y divide-sanad-border/60">
+                                                <template x-for="item in filtered" :key="item.id">
+                                                    <li>
+                                                        <button type="button"
+                                                                @click="pick(item)"
+                                                                class="w-full px-3.5 py-2.5 text-xs flex items-center justify-between gap-2 hover:bg-sanad-primaryLight/70 transition text-start"
+                                                                :class="String(selectedId) === String(item.id) ? 'bg-sanad-primaryLight font-extrabold text-sanad-primary' : 'font-semibold text-sanad-slate'">
+                                                            <span class="truncate" x-text="item.name"></span>
+                                                            <span class="ltr-num font-extrabold text-sanad-goldDark shrink-0" x-text="'+' + item.price"></span>
+                                                        </button>
+                                                    </li>
+                                                </template>
+                                                <li x-show="filtered.length === 0" class="px-3.5 py-4 text-center text-xs text-slate-400">
+                                                    {{ $isAr ? 'لا توجد أصناف مطابقة للبحث' : 'No matching items found' }}
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+
                                     <button type="button" wire:click="addExtraComponent"
                                             class="px-4 py-2.5 rounded-xl bg-sanad-gold text-white text-xs font-extrabold hover:bg-sanad-goldDark transition">
                                         + {{ $isAr ? 'إضافة للسلة' : 'Add to Basket' }}
@@ -369,7 +441,7 @@
                         <div class="space-y-5">
                             <div class="flex items-center justify-between border-b border-sanad-border pb-4">
                                 <div>
-                                    <span class="text-xs font-extrabold text-sanad-gold">{{ app()->getLocale() === 'ar' ? 'الخطوة 2 من 5' : 'Step 2 of 5' }}</span>
+                                    <span class="text-xs font-extrabold text-sanad-gold">{{ app()->getLocale() === 'ar' ? "الخطوة 2 من {$totalDisplaySteps}" : "Step 2 of {$totalDisplaySteps}" }}</span>
                                     <h2 class="text-xl font-black text-sanad-primary mt-0.5">
                                         {{ app()->getLocale() === 'ar' ? 'إدخال بيانات المستفيد' : 'Enter Recipient Details' }}
                                     </h2>
@@ -416,9 +488,12 @@
                                     </div>
                                 </div>
                             @else
-                                <div class="rounded-2xl bg-sanad-goldLight border border-sanad-gold/50 p-5 text-xs text-sanad-slate leading-relaxed">
-                                    <div class="font-extrabold text-sanad-primary mb-1">✦ {{ __('wasanad.blind_pool_title') }}</div>
-                                    {{ __('wasanad.blind_pool_desc') }}
+                                <div class="rounded-2xl bg-sanad-goldLight border border-sanad-gold/50 p-5 text-xs text-sanad-slate leading-relaxed space-y-2">
+                                    <div class="font-extrabold text-sanad-primary">✦ {{ __('wasanad.blind_pool_title') }}</div>
+                                    <p>{{ __('wasanad.blind_pool_desc') }}</p>
+                                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 border border-sanad-gold/40 text-[11px] font-extrabold text-sanad-primary">
+                                        ✓ {{ app()->getLocale() === 'ar' ? 'سيتم تخطي خطوة عنوان التسليم تلقائياً وتوكل مهمة التوجيه لإدارة المنصة.' : 'Delivery address step is automatically skipped — platform administration assigns the family & address.' }}
+                                    </div>
                                 </div>
                             @endif
                         </div>
@@ -485,7 +560,7 @@
                     @elseif($currentStep === 4)
                         <div class="space-y-5">
                             <div class="border-b border-sanad-border pb-4">
-                                <span class="text-xs font-extrabold text-sanad-gold">{{ app()->getLocale() === 'ar' ? 'الخطوة 4 من 5' : 'Step 4 of 5' }}</span>
+                                <span class="text-xs font-extrabold text-sanad-gold">{{ app()->getLocale() === 'ar' ? 'الخطوة ' . ($isBlindPool ? 3 : 4) . " من {$totalDisplaySteps}" : 'Step ' . ($isBlindPool ? 3 : 4) . " of {$totalDisplaySteps}" }}</span>
                                 <h2 class="text-xl font-black text-sanad-primary mt-0.5">
                                     {{ app()->getLocale() === 'ar' ? 'طريقة التغليف وبطاقة الإهداء' : 'Packaging & Gift Card' }}
                                 </h2>
@@ -509,7 +584,7 @@
                             <div>
                                 <label class="block text-xs font-bold text-slate-600 mb-1.5">{{ app()->getLocale() === 'ar' ? 'رسالة بطاقة الإهداء (اختياري)' : 'Gift Card Message (Optional)' }}</label>
                                 <textarea wire:model="giftMessage" rows="3"
-                                          placeholder="{{ app()->getLocale() === 'ar' ? 'كلنا أهل وسند لكم، نسأل الله أن يحفظكم ويبارك فيكم...' : 'With warm solidarity and prayers...' }}"
+                                          placeholder="{{ app()->getLocale() === 'ar' ? 'كلنا هديتي لكم، نسأل الله أن يحفظكم ويبارك فيكم...' : 'With warm solidarity and prayers...' }}"
                                           class="w-full rounded-xl border border-sanad-border bg-sanad-surface px-4 py-3 text-sm font-medium focus:outline-none focus:border-sanad-primary focus:ring-2 focus:ring-sanad-primary/15"></textarea>
                             </div>
 
@@ -520,7 +595,7 @@
                                         {{ app()->getLocale() === 'ar' ? 'إخفاء اسم المرسل عن المستفيد (صدقة خفية)' : 'Hide my name from the recipient (Discreet gift)' }}
                                     </div>
                                     <div class="text-xs text-slate-500">
-                                        {{ app()->getLocale() === 'ar' ? 'ستصل البطاقة باسم «هدية من أهل وسند» دون إظهار اسمك.' : 'The card will simply read "A gift from Wa Sanad".' }}
+                                        {{ app()->getLocale() === 'ar' ? 'ستصل البطاقة باسم «هدية من هديتي» دون إظهار اسمك.' : 'The card will simply read "A gift from Hadeyati".' }}
                                     </div>
                                 </div>
                             </label>
@@ -530,7 +605,7 @@
                     @elseif($currentStep === 5)
                         <div class="space-y-5">
                             <div class="border-b border-sanad-border pb-4">
-                                <span class="text-xs font-extrabold text-sanad-gold">{{ app()->getLocale() === 'ar' ? 'الخطوة 5 من 5' : 'Step 5 of 5' }}</span>
+                                <span class="text-xs font-extrabold text-sanad-gold">{{ app()->getLocale() === 'ar' ? "الخطوة {$totalDisplaySteps} من {$totalDisplaySteps}" : "Step {$totalDisplaySteps} of {$totalDisplaySteps}" }}</span>
                                 <h2 class="text-xl font-black text-sanad-primary mt-0.5">
                                     {{ app()->getLocale() === 'ar' ? 'طريقة الدفع وتأكيد الدفع' : 'Payment Method & Confirmation' }}
                                 </h2>
@@ -565,44 +640,213 @@
                                     {{ app()->getLocale() === 'ar' ? 'اختر طريقة الدفع:' : 'Select Payment Method:' }}
                                 </label>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    <!-- Bank Card (Stripe) -->
+                                    <!-- Bank Card (Stripe) with Visa, Mastercard, Amex & Apple Pay Icons -->
                                     <label class="cursor-pointer rounded-2xl p-5 border-2 transition duration-200 {{ $paymentGateway === 'stripe' ? 'border-sanad-primary bg-sanad-primaryLight/45 shadow-md' : 'border-sanad-border hover:border-sanad-primary/50' }}">
                                         <input type="radio" wire:model.live="paymentGateway" value="stripe" class="sr-only">
-                                        <div class="flex items-center justify-between">
-                                            <span class="font-black text-base text-sanad-primary">
-                                                {{ app()->getLocale() === 'ar' ? 'البطاقة البنكية (Stripe)' : 'Bank Card (Stripe)' }}
-                                            </span>
-                                            <span class="px-2.5 py-1 rounded-lg bg-sanad-primary text-white text-[10px] font-extrabold ltr-num">VISA / MC</span>
+                                        <div class="flex items-start justify-between gap-2">
+                                            <div>
+                                                <span class="font-black text-base text-sanad-primary block">
+                                                    {{ app()->getLocale() === 'ar' ? 'البطاقة البنكية (Stripe)' : 'Bank Card (Stripe)' }}
+                                                </span>
+                                                <span class="text-[11px] font-bold text-slate-500">
+                                                    {{ app()->getLocale() === 'ar' ? 'دفع دولي آمن ومشفّر' : 'Secure International Card Payment' }}
+                                                </span>
+                                            </div>
+                                            <span class="px-2 py-0.5 rounded-md bg-[#635BFF] text-white text-[10px] font-black tracking-wide ltr-num">stripe</span>
                                         </div>
-                                        <p class="text-xs text-slate-600 mt-2 leading-relaxed">
-                                            {{ app()->getLocale() === 'ar' ? 'دفع آمن بالبطاقات البنكية الدولية عبر بوابة Stripe المشفرة.' : 'Secure international Visa / Mastercard payment via Stripe.' }}
-                                        </p>
+
+                                        <!-- Card Brand Icons Row -->
+                                        <div class="mt-3.5 flex flex-wrap items-center gap-1.5" dir="ltr">
+                                            {{-- VISA --}}
+                                            <span class="inline-flex items-center justify-center h-6 px-2 rounded-md bg-white border border-slate-200 shadow-xs">
+                                                <svg class="h-3.5 w-auto" viewBox="0 0 48 16" fill="none" aria-label="Visa">
+                                                    <text x="2" y="13" fill="#1A1F71" font-family="Arial, sans-serif" font-weight="900" font-style="italic" font-size="14">VISA</text>
+                                                </svg>
+                                            </span>
+                                            {{-- Mastercard --}}
+                                            <span class="inline-flex items-center justify-center h-6 px-2 rounded-md bg-white border border-slate-200 shadow-xs">
+                                                <svg class="h-4 w-7" viewBox="0 0 28 18" fill="none" aria-label="Mastercard">
+                                                    <circle cx="10" cy="9" r="7" fill="#EB001B"/>
+                                                    <circle cx="18" cy="9" r="7" fill="#F79E1B" fill-opacity="0.9"/>
+                                                </svg>
+                                            </span>
+                                            {{-- AMEX --}}
+                                            <span class="inline-flex items-center justify-center h-6 px-2 rounded-md bg-[#016FD0] text-white text-[9px] font-black tracking-tight">
+                                                AMEX
+                                            </span>
+                                            {{-- Apple Pay --}}
+                                            <span class="inline-flex items-center justify-center h-6 px-2 rounded-md bg-slate-900 text-white text-[9px] font-extrabold">
+                                                 Pay
+                                            </span>
+                                        </div>
                                     </label>
 
-                                    <!-- Jawwal Pay -->
+                                    <!-- Jawwal Pay (For Payments Inside Palestine) -->
                                     <label class="cursor-pointer rounded-2xl p-5 border-2 transition duration-200 {{ $paymentGateway === 'jawwal_pay' ? 'border-sanad-emerald bg-sanad-emeraldLight shadow-md' : 'border-sanad-border hover:border-sanad-emerald/50' }}">
                                         <input type="radio" wire:model.live="paymentGateway" value="jawwal_pay" class="sr-only">
-                                        <div class="flex items-center justify-between">
-                                            <span class="font-black text-base text-sanad-emerald">
-                                                {{ app()->getLocale() === 'ar' ? 'جوال بي (Jawwal Pay)' : 'Jawwal Pay' }}
+                                        <div class="flex items-start justify-between gap-2">
+                                            <div>
+                                                <div class="flex flex-wrap items-center gap-1.5">
+                                                    <span class="font-black text-base text-sanad-emerald">
+                                                        {{ app()->getLocale() === 'ar' ? 'جوال بي (Jawwal Pay)' : 'Jawwal Pay' }}
+                                                    </span>
+                                                    <span class="px-2 py-0.5 rounded-full bg-sanad-gold/15 border border-sanad-gold/40 text-sanad-goldDark text-[10px] font-extrabold">
+                                                        {{ app()->getLocale() === 'ar' ? 'للدفع من داخل فلسطين' : 'Inside Palestine' }}
+                                                    </span>
+                                                </div>
+                                                <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                                                    {{ app()->getLocale() === 'ar' ? 'الدفع الفوري عبر محفظة جوال بي برسالة تأكيد OTP.' : 'Instant payment via Palestinian Jawwal Pay e-wallet with SMS OTP.' }}
+                                                </p>
+                                            </div>
+                                            <span class="w-9 h-9 rounded-xl bg-sanad-emerald text-white flex items-center justify-center shrink-0 shadow-sm">
+                                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <rect x="6" y="2" width="12" height="20" rx="2.5"/>
+                                                    <line x1="10" y1="18" x2="14" y2="18" stroke-linecap="round"/>
+                                                </svg>
                                             </span>
-                                            <span class="px-2.5 py-1 rounded-lg bg-sanad-emerald text-white text-[10px] font-extrabold">محفظة</span>
                                         </div>
-                                        <p class="text-xs text-slate-600 mt-2 leading-relaxed">
-                                            {{ app()->getLocale() === 'ar' ? 'الدفع الفوري والمباشر عبر محفظة جوال بي الفلسطينية.' : 'Instant payment via Palestinian Jawwal Pay e-wallet.' }}
-                                        </p>
                                     </label>
                                 </div>
                             </div>
 
-                            @if($paymentGateway === 'jawwal_pay')
-                                <div class="rounded-2xl bg-sanad-emeraldLight/60 border border-sanad-emerald/35 p-4">
-                                    <label class="block text-xs font-bold text-sanad-emeraldDark mb-1.5">
-                                        {{ app()->getLocale() === 'ar' ? 'رقم محفظة جوال بي' : 'Jawwal Pay Wallet Number' }}
-                                    </label>
-                                    <input type="text" wire:model="jawwalPayPhone" dir="ltr" placeholder="0599123456"
-                                           class="w-full rounded-xl border border-sanad-emerald/40 bg-white px-4 py-2.5 text-sm font-bold focus:outline-none focus:border-sanad-emerald">
-                                    @error('jawwalPayPhone') <span class="text-xs text-red-600 font-semibold mt-1 block">{{ $message }}</span> @enderror
+                            {{-- ==================== STRIPE BANK CARD PAYMENT INTERFACE ==================== --}}
+                            @if($paymentGateway === 'stripe')
+                                <div class="rounded-2xl bg-gradient-to-br from-slate-50 to-sanad-primaryLight/35 border border-sanad-primary/25 p-5 space-y-4">
+                                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sanad-border pb-3">
+                                        <div class="flex items-center gap-2">
+                                            <span class="w-7 h-7 rounded-lg bg-[#635BFF] text-white flex items-center justify-center text-xs font-black">S</span>
+                                            <div>
+                                                <div class="text-xs font-black text-sanad-primary">
+                                                    {{ app()->getLocale() === 'ar' ? 'بوابة الدفع الآمن بالبطاقة البنكية — Stripe' : 'Secure Card Payment — Stripe' }}
+                                                </div>
+                                                <div class="text-[11px] text-slate-500">
+                                                    🔒 {{ app()->getLocale() === 'ar' ? 'تشفير SSL 256-bit • يدعم Visa وMastercard وAmex' : '256-bit SSL Encrypted • Supports Visa, Mastercard & Amex' }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <button type="button" wire:click="fillTestStripeCard"
+                                                class="px-3 py-1.5 rounded-xl bg-white border border-sanad-primary/30 text-[11px] font-extrabold text-sanad-primary hover:bg-sanad-primary hover:text-white transition">
+                                            ✦ {{ app()->getLocale() === 'ar' ? 'تعبئة بطاقة تجريبية (4242)' : 'Fill Test Card (4242)' }}
+                                        </button>
+                                    </div>
+
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <div class="sm:col-span-2">
+                                            <label class="block text-xs font-bold text-slate-600 mb-1.5">
+                                                {{ app()->getLocale() === 'ar' ? 'الاسم على البطاقة' : 'Cardholder Name' }}
+                                            </label>
+                                            <input type="text" wire:model="cardHolderName"
+                                                   placeholder="{{ app()->getLocale() === 'ar' ? 'مثال: MOHAMMED AHMAD' : 'e.g. MOHAMMED AHMAD' }}"
+                                                   class="w-full rounded-xl border border-sanad-border bg-white px-4 py-2.5 text-sm font-semibold focus:outline-none focus:border-sanad-primary focus:ring-2 focus:ring-sanad-primary/15">
+                                        </div>
+
+                                        <div class="sm:col-span-2">
+                                            <label class="block text-xs font-bold text-slate-600 mb-1.5">
+                                                {{ app()->getLocale() === 'ar' ? 'رقم البطاقة البنكية' : 'Card Number' }}
+                                            </label>
+                                            <div class="relative">
+                                                <input type="text"
+                                                       wire:model="cardNumber"
+                                                       dir="ltr"
+                                                       inputmode="numeric"
+                                                       maxlength="19"
+                                                       placeholder="4242 4242 4242 4242"
+                                                       oninput="this.value = this.value.replace(/\D/g,'').slice(0,16).replace(/(.{4})/g,'$1 ').trim()"
+                                                       class="w-full rounded-xl border border-sanad-border bg-white px-4 py-2.5 text-sm font-bold tracking-widest focus:outline-none focus:border-sanad-primary focus:ring-2 focus:ring-sanad-primary/15">
+                                                <div class="hidden sm:flex items-center gap-1 absolute inset-y-0 right-3 pointer-events-none" dir="ltr">
+                                                    <span class="px-1.5 py-0.5 rounded bg-slate-100 text-[#1A1F71] text-[9px] font-black italic">VISA</span>
+                                                    <span class="w-4 h-4 rounded-full bg-[#EB001B]/85 inline-block"></span>
+                                                    <span class="w-4 h-4 rounded-full bg-[#F79E1B]/85 -ml-2 inline-block"></span>
+                                                </div>
+                                            </div>
+                                            @error('cardNumber') <span class="text-xs text-red-600 font-semibold mt-1 block">{{ $message }}</span> @enderror
+                                        </div>
+
+                                        <div>
+                                            <label class="block text-xs font-bold text-slate-600 mb-1.5">
+                                                {{ app()->getLocale() === 'ar' ? 'تاريخ الانتهاء (MM/YY)' : 'Expiry Date (MM/YY)' }}
+                                            </label>
+                                            <input type="text"
+                                                   wire:model="cardExpiry"
+                                                   dir="ltr"
+                                                   inputmode="numeric"
+                                                   maxlength="5"
+                                                   placeholder="12/29"
+                                                   oninput="let v=this.value.replace(/\D/g,'').slice(0,4); this.value=v.length>2?v.slice(0,2)+'/'+v.slice(2):v;"
+                                                   class="w-full rounded-xl border border-sanad-border bg-white px-4 py-2.5 text-sm font-bold tracking-wider focus:outline-none focus:border-sanad-primary focus:ring-2 focus:ring-sanad-primary/15">
+                                            @error('cardExpiry') <span class="text-xs text-red-600 font-semibold mt-1 block">{{ $message }}</span> @enderror
+                                        </div>
+
+                                        <div>
+                                            <label class="block text-xs font-bold text-slate-600 mb-1.5">
+                                                {{ app()->getLocale() === 'ar' ? 'رمز الأمان (CVC / CVV)' : 'Security Code (CVC)' }}
+                                            </label>
+                                            <input type="password"
+                                                   wire:model="cardCvc"
+                                                   dir="ltr"
+                                                   inputmode="numeric"
+                                                   maxlength="4"
+                                                   placeholder="•••"
+                                                   class="w-full rounded-xl border border-sanad-border bg-white px-4 py-2.5 text-sm font-bold tracking-widest focus:outline-none focus:border-sanad-primary focus:ring-2 focus:ring-sanad-primary/15">
+                                            @error('cardCvc') <span class="text-xs text-red-600 font-semibold mt-1 block">{{ $message }}</span> @enderror
+                                        </div>
+                                    </div>
+                                </div>
+
+                            {{-- ==================== JAWWAL PAY WALLET & OTP INTERFACE (INSIDE PALESTINE) ==================== --}}
+                            @elseif($paymentGateway === 'jawwal_pay')
+                                <div class="rounded-2xl bg-sanad-emeraldLight/65 border border-sanad-emerald/35 p-5 space-y-4">
+                                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sanad-emerald/20 pb-3">
+                                        <div>
+                                            <div class="text-xs font-black text-sanad-emeraldDark">
+                                                {{ app()->getLocale() === 'ar' ? 'محفظة جوال بي — للدفع من داخل فلسطين' : 'Jawwal Pay Wallet — Payments Inside Palestine' }}
+                                            </div>
+                                            <div class="text-[11px] text-slate-600 mt-0.5">
+                                                {{ app()->getLocale() === 'ar' ? 'أدخل رقم محفظتك واضغط إرسال رمز التحقق لإتمام الخصم الآمن.' : 'Enter your wallet mobile number and request an SMS OTP to confirm.' }}
+                                            </div>
+                                        </div>
+                                        <span class="px-2.5 py-1 rounded-full bg-sanad-emerald text-white text-[10px] font-extrabold">Jawwal Pay</span>
+                                    </div>
+
+                                    <div class="flex flex-wrap items-end gap-3">
+                                        <div class="flex-1 min-w-[200px]">
+                                            <label class="block text-xs font-bold text-sanad-emeraldDark mb-1.5">
+                                                {{ app()->getLocale() === 'ar' ? 'رقم محفظة جوال بي (059 / 056)' : 'Jawwal Pay Wallet Number (059 / 056)' }}
+                                            </label>
+                                            <input type="text" wire:model="jawwalPayPhone" dir="ltr" placeholder="0599123456"
+                                                   class="w-full rounded-xl border border-sanad-emerald/40 bg-white px-4 py-2.5 text-sm font-bold focus:outline-none focus:border-sanad-emerald">
+                                            @error('jawwalPayPhone') <span class="text-xs text-red-600 font-semibold mt-1 block">{{ $message }}</span> @enderror
+                                        </div>
+                                        <button type="button" wire:click="sendJawwalPayOtp"
+                                                class="px-4 py-2.5 rounded-xl bg-sanad-emerald text-white text-xs font-extrabold hover:bg-sanad-emeraldDark transition shadow-sm">
+                                            {{ $jawwalPayOtpSent
+                                                ? (app()->getLocale() === 'ar' ? 'إعادة إرسال الرمز' : 'Resend OTP')
+                                                : (app()->getLocale() === 'ar' ? 'إرسال رمز التحقق (OTP)' : 'Send Verification OTP') }}
+                                        </button>
+                                    </div>
+
+                                    @if($jawwalPayOtpSent)
+                                        <div class="rounded-xl bg-white border border-sanad-emerald/30 p-4 space-y-3">
+                                            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                                                <span class="font-extrabold text-sanad-emerald">
+                                                    ✓ {{ app()->getLocale() === 'ar' ? 'تم إرسال رمز التحقق إلى محفظة جوال بي الخاصة بك' : 'Verification OTP sent to your Jawwal Pay wallet' }}
+                                                </span>
+                                                @if($jawwalPayDemoCode)
+                                                    <span class="px-2.5 py-0.5 rounded-lg bg-sanad-goldLight border border-sanad-gold/40 text-sanad-goldDark font-extrabold ltr-num">
+                                                        {{ app()->getLocale() === 'ar' ? 'رمز المحاكاة:' : 'Demo OTP:' }} {{ $jawwalPayDemoCode }}
+                                                    </span>
+                                                @endif
+                                            </div>
+                                            <div>
+                                                <label class="block text-xs font-bold text-slate-600 mb-1.5">
+                                                    {{ app()->getLocale() === 'ar' ? 'أدخل رمز التأكيد المكون من 6 أرقام' : 'Enter 6-digit OTP Code' }}
+                                                </label>
+                                                <input type="text" wire:model="jawwalPayOtp" dir="ltr" inputmode="numeric" maxlength="6" placeholder="••••••"
+                                                       class="w-full sm:w-56 rounded-xl border border-sanad-emerald/40 bg-sanad-surface px-4 py-2.5 text-center text-base font-black tracking-[0.35em] focus:outline-none focus:border-sanad-emerald">
+                                                @error('jawwalPayOtp') <span class="text-xs text-red-600 font-semibold mt-1 block">{{ $message }}</span> @enderror
+                                            </div>
+                                        </div>
+                                    @endif
                                 </div>
                             @endif
                         </div>

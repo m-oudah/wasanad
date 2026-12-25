@@ -5,7 +5,7 @@
     <div class="mb-10 p-8 rounded-3xl bg-gradient-to-r from-sanad-primary via-sanad-primaryDark to-sanad-emerald text-white shadow-xl shadow-sanad-primary/15 relative overflow-hidden">
         <div class="relative z-10 max-w-2xl">
             <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-extrabold">
-                ✦ {{ $isAr ? 'فريق أهل وسند في خدمتك' : 'Wa Sanad Support Team' }}
+                ✦ {{ $isAr ? 'فريق هديتي في خدمتك' : 'Hadeyati Support Team' }}
             </span>
             <h1 class="text-2xl sm:text-4xl font-black mt-3">
                 {{ $isAr ? 'تواصل معنا' : 'Contact Us' }}
@@ -30,7 +30,7 @@
                     <span class="w-10 h-10 rounded-xl bg-sanad-primaryLight text-sanad-primary flex items-center justify-center font-black shrink-0">@</span>
                     <div>
                         <div class="text-xs font-bold text-slate-500">{{ $isAr ? 'البريد الإلكتروني' : 'Email' }}</div>
-                        <div class="text-sm font-extrabold text-sanad-primary ltr-num">info@wasanad.com</div>
+                        <div class="text-sm font-extrabold text-sanad-primary ltr-num">info@hadeyati.com</div>
                     </div>
                 </div>
 
@@ -57,8 +57,8 @@
                 <div class="text-sm font-black">🤖 {{ $isAr ? 'تحتاج إجابة فورية؟' : 'Need an Instant Answer?' }}</div>
                 <p class="text-xs text-white/85 leading-relaxed">
                     {{ $isAr
-                        ? 'اضغط على أيقونة مساعد أهل وسند الذكي أسفل الشاشة للحصول على إجابات فورية حول السلال، الأسعار، Blind OTP، وطرق الدفع.'
-                        : 'Click the Wa Sanad AI Assistant button at the bottom corner for instant answers on baskets, pricing, Blind OTP, and payments.' }}
+                        ? 'اضغط على أيقونة مساعد هديتي الذكي أسفل الشاشة للحصول على إجابات فورية حول السلال، الأسعار، Blind OTP، وطرق الدفع.'
+                        : 'Click the Hadeyati AI Assistant button at the bottom corner for instant answers on baskets, pricing, Blind OTP, and payments.' }}
                 </p>
             </div>
         </div>
@@ -123,6 +123,16 @@
                         @error('message') <span class="text-xs text-red-600 font-semibold mt-1 block">{{ $message }}</span> @enderror
                     </div>
 
+                    <!-- Google reCAPTCHA v2 Verification -->
+                    <div class="space-y-2">
+                        <div wire:ignore>
+                            <div id="sanad-recaptcha-container" class="inline-block"></div>
+                        </div>
+                        @error('recaptchaToken')
+                            <span class="text-xs text-red-600 font-bold block">{{ $message }}</span>
+                        @enderror
+                    </div>
+
                     <button type="submit" wire:loading.attr="disabled"
                             class="btn-shimmer px-8 py-3.5 rounded-2xl bg-gradient-to-r from-sanad-primary to-sanad-emerald text-white font-extrabold text-sm hover:shadow-lg hover:shadow-sanad-primary/25 hover:-translate-y-0.5 transition duration-300">
                         <span wire:loading.remove>{{ $isAr ? 'إرسال الرسالة' : 'Send Message' }}</span>
@@ -132,4 +142,35 @@
             </div>
         </div>
     </div>
+
+    <script>
+        window.sanadRecaptchaWidgetId = null;
+
+        window.initSanadRecaptcha = function () {
+            const container = document.getElementById('sanad-recaptcha-container');
+            if (!container || typeof grecaptcha === 'undefined' || container.childElementCount > 0) {
+                return;
+            }
+            window.sanadRecaptchaWidgetId = grecaptcha.render(container, {
+                sitekey: @js($recaptchaSiteKey),
+                callback: function (token) {
+                    const comp = Livewire.find(@js($this->getId()));
+                    if (comp) comp.set('recaptchaToken', token);
+                },
+                'expired-callback': function () {
+                    const comp = Livewire.find(@js($this->getId()));
+                    if (comp) comp.set('recaptchaToken', '');
+                }
+            });
+        };
+
+        document.addEventListener('livewire:init', function () {
+            Livewire.on('reset-recaptcha', function () {
+                if (typeof grecaptcha !== 'undefined' && window.sanadRecaptchaWidgetId !== null) {
+                    grecaptcha.reset(window.sanadRecaptchaWidgetId);
+                }
+            });
+        });
+    </script>
+    <script src="https://www.google.com/recaptcha/api.js?onload=initSanadRecaptcha&render=explicit&hl={{ $isAr ? 'ar' : 'en' }}" async defer></script>
 </div>

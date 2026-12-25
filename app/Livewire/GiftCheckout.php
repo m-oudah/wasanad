@@ -55,7 +55,18 @@ class GiftCheckout extends Component
     public string $donorEmail = '';
     public string $currency = 'ILS';
     public string $paymentGateway = 'stripe';
+
+    // Stripe Card Fields (Simulated / Gateway Ready)
+    public string $cardHolderName = '';
+    public string $cardNumber = '';
+    public string $cardExpiry = '';
+    public string $cardCvc = '';
+
+    // Jawwal Pay Wallet & OTP Simulation (Inside Palestine)
     public string $jawwalPayPhone = '';
+    public bool $jawwalPayOtpSent = false;
+    public string $jawwalPayOtp = '';
+    public ?string $jawwalPayDemoCode = null;
 
     public ?Order $completedOrder = null;
     public ?string $errorMessage = null;
@@ -272,6 +283,15 @@ class GiftCheckout extends Component
             if ($this->getErrorBag()->isNotEmpty()) {
                 return;
             }
+
+            // When "I don't know a specific family" (blind_pool) is selected,
+            // skip Step 3 (Delivery Address) — platform administration handles family & address assignment.
+            if ($this->fulfillmentMode === 'blind_pool') {
+                $this->ensureBlindPoolGovernorate();
+                $this->currentStep = 4;
+                return;
+            }
+
             $this->currentStep = 3;
             return;
         }
@@ -296,6 +316,10 @@ class GiftCheckout extends Component
     public function previousStep(): void
     {
         $this->errorMessage = null;
+        if ($this->currentStep === 4 && $this->fulfillmentMode === 'blind_pool') {
+            $this->currentStep = 2;
+            return;
+        }
         if ($this->currentStep > 1) {
             $this->currentStep--;
         }
@@ -303,10 +327,30 @@ class GiftCheckout extends Component
 
     public function goToStep(int $step): void
     {
+        if ($step === 3 && $this->fulfillmentMode === 'blind_pool') {
+            return;
+        }
         if ($step >= 1 && $step < $this->currentStep) {
             $this->errorMessage = null;
             $this->currentStep = $step;
         }
+    }
+
+    protected function ensureBlindPoolGovernorate(): void
+    {
+        $item = Item::query()->with('governorateStocks')->find($this->itemId);
+        if ($item) {
+            $currentStock = $this->governorateId ? $item->stockForGovernorate($this->governorateId) : null;
+            if (!$currentStock || $currentStock->stock_quantity < $this->quantity) {
+                $availableStock = $item->governorateStocks->first(fn ($s) => $s->stock_quantity >= $this->quantity);
+                if ($availableStock) {
+                    $this->governorateId = $availableStock->governorate_id;
+                }
+            }
+        }
+        $this->cityId = null;
+        $this->pickupPointId = null;
+        $this->recipientAddress = '';
     }
 
     protected function validateStepTwo(): void
@@ -335,6 +379,11 @@ class GiftCheckout extends Component
 
     protected function validateStepThree(): bool
     {
+        if ($this->fulfillmentMode === 'blind_pool') {
+            $this->ensureBlindPoolGovernorate();
+            return true;
+        }
+
         $rules = [
             'governorateId' => 'required|exists:governorates,id',
             'cityId' => 'nullable|exists:cities,id',
@@ -357,6 +406,30 @@ class GiftCheckout extends Component
         }
 
         return true;
+    }
+
+    public function fillTestStripeCard(): void
+    {
+        $this->cardHolderName = $this->donorName ?: 'Hadeyati Donor';
+        $this->cardNumber = '4242 4242 4242 4242';
+        $this->cardExpiry = '12/29';
+        $this->cardCvc = '424';
+        $this->resetErrorBag(['cardHolderName', 'cardNumber', 'cardExpiry', 'cardCvc']);
+    }
+
+    public function sendJawwalPayOtp(): void
+    {
+        $this->resetErrorBag(['jawwalPayPhone', 'jawwalPayOtp']);
+        if (!SmsService::normalizePalestinianPhone($this->jawwalPayPhone)) {
+            $this->addError('jawwalPayPhone', app()->getLocale() === 'ar'
+                ? 'يرجى إدخال رقم محفظة جوال بي فلسطيني صحيح (مثل 0599123456).'
+                : 'Please enter a valid Palestinian Jawwal Pay mobile number (e.g. 0599123456).');
+            return;
+        }
+
+        $this->jawwalPayDemoCode = (string) random_int(100000, 999999);
+        $this->jawwalPayOtpSent = true;
+        $this->jawwalPayOtp = '';
     }
 
     public function submitOrder(
@@ -394,17 +467,44 @@ class GiftCheckout extends Component
             'paymentGateway' => 'required|in:stripe,jawwal_pay',
         ];
 
-        if ($this->paymentGateway === 'jawwal_pay') {
+        if ($this->paymentGateway === 'stripe') {
+            $rules['cardNumber'] = 'required|string|min:12|max:23';
+            $rules['cardExpiry'] = ['required', 'regex:/^(0[1-9]|1[0-2])\s*\/\s*\d{2,4}$/'];
+            $rules['cardCvc'] = 'required|digits_between:3,4';
+        } elseif ($this->paymentGateway === 'jawwal_pay') {
             $rules['jawwalPayPhone'] = 'required|string|max:32';
         }
 
-        $this->validate($rules);
+        $this->validate($rules, [
+            'cardNumber.required' => app()->getLocale() === 'ar' ? 'يرجى إدخال رقم البطاقة البنكية.' : 'Please enter your card number.',
+            'cardExpiry.required' => app()->getLocale() === 'ar' ? 'يرجى إدخال تاريخ انتهاء البطاقة (MM/YY).' : 'Please enter card expiry (MM/YY).',
+            'cardExpiry.regex' => app()->getLocale() === 'ar' ? 'صيغة تاريخ الانتهاء يجب أن تكون MM/YY.' : 'Expiry must be in MM/YY format.',
+            'cardCvc.required' => app()->getLocale() === 'ar' ? 'يرجى إدخال رمز الأمان CVC.' : 'Please enter the CVC code.',
+        ]);
 
-        if ($this->paymentGateway === 'jawwal_pay' && !SmsService::normalizePalestinianPhone($this->jawwalPayPhone)) {
-            $this->addError('jawwalPayPhone', app()->getLocale() === 'ar'
-                ? 'يرجى إدخال رقم محفظة جوال بي صحيح (059xxxxxxx أو +97059xxxxxxx).'
-                : 'Please enter a valid Jawwal Pay mobile number.');
-            return;
+        if ($this->paymentGateway === 'stripe') {
+            $digits = preg_replace('/\D+/', '', $this->cardNumber);
+            if (strlen($digits) < 13 || strlen($digits) > 19) {
+                $this->addError('cardNumber', app()->getLocale() === 'ar'
+                    ? 'رقم البطاقة البنكية غير صحيح (يجب أن يتكون من 16 رقماً).'
+                    : 'Invalid card number (must be 16 digits).');
+                return;
+            }
+        }
+
+        if ($this->paymentGateway === 'jawwal_pay') {
+            if (!SmsService::normalizePalestinianPhone($this->jawwalPayPhone)) {
+                $this->addError('jawwalPayPhone', app()->getLocale() === 'ar'
+                    ? 'يرجى إدخال رقم محفظة جوال بي صحيح (059xxxxxxx أو +97059xxxxxxx).'
+                    : 'Please enter a valid Jawwal Pay mobile number.');
+                return;
+            }
+            if ($this->jawwalPayOtpSent && trim($this->jawwalPayOtp) !== (string) $this->jawwalPayDemoCode) {
+                $this->addError('jawwalPayOtp', app()->getLocale() === 'ar'
+                    ? 'رمز التحقق غير مطابق للرمز المرسل إلى محفظة جوال بي.'
+                    : 'OTP code does not match the code sent to your Jawwal Pay wallet.');
+                return;
+            }
         }
 
         $normalizedPhone = $this->fulfillmentMode === 'specific_recipient'

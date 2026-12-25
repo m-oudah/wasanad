@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#0A4D45">
-    <link rel="icon" type="image/png" href="{{ asset('images/logo-wasanad-icon.png') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-wasanad-icon.png') }}?v=3">
     <link rel="manifest" href="{{ asset('manifest.json') }}">
-    <title>{{ $title ?? (app()->getLocale() === 'ar' ? 'لوحة التحكم — أهل وسند' : 'Dashboard — Wa Sanad') }}</title>
+    <title>{{ $title ?? (app()->getLocale() === 'ar' ? 'لوحة التحكم — هديتي' : 'Dashboard — Hadeyati') }}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -67,9 +67,6 @@
             <!-- Brand Header -->
             <div class="p-5 border-b border-white/10">
                 <x-brand-logo variant="dark" size="sm" />
-                <div class="mt-2 inline-block px-2.5 py-0.5 rounded-md bg-sanad-gold/25 border border-sanad-gold/50 text-[11px] text-white font-extrabold">
-                    {{ $roleLabel }}
-                </div>
             </div>
 
             <!-- Role Info Card -->
@@ -90,8 +87,8 @@
                         $currentAdminSection = request()->routeIs('admin.*') ? (request()->route('section') ?? 'overview') : null;
                         $adminLinks = [
                             ['section' => 'overview',      'icon' => '◈', 'label' => $isAr ? 'نظرة عامة' : 'Overview'],
-                            ['section' => 'baskets',       'icon' => '🎁', 'label' => $isAr ? 'إنشاء وتعديل السلال' : 'Baskets Builder'],
-                            ['section' => 'catalog',       'icon' => '📦', 'label' => $isAr ? 'الأصناف والمخزون والعداد' : 'Catalog & Stock'],
+                            ['section' => 'baskets',       'icon' => '🎁', 'label' => $isAr ? 'إدارة السلال' : 'Manage Baskets'],
+                            ['section' => 'catalog',       'icon' => '📦', 'label' => $isAr ? 'إدارة الأصناف' : 'Manage Items'],
                             ['section' => 'pricing',       'icon' => '₪', 'label' => $isAr ? 'تسعيرة المحافظات' : 'Delivery Pricing'],
                             ['section' => 'beneficiaries', 'icon' => '✦', 'label' => $isAr ? 'سجل الأسر (Blind Pool)' : 'Beneficiary Pool'],
                             ['section' => 'orders',        'icon' => '✓', 'label' => $isAr ? 'الطلبات والاستثناءات' : 'Orders & Exceptions'],
@@ -158,7 +155,7 @@
 
             <!-- Sidebar Footer -->
             <div class="p-4 border-t border-white/10 text-center text-[11px] text-white/60 font-semibold ltr-num">
-                &copy; {{ date('Y') }} Wa Sanad
+                &copy; {{ date('Y') }} Hadeyati
             </div>
         </aside>
 
@@ -169,7 +166,7 @@
                 <div>
                     <h1 class="text-lg sm:text-xl font-black text-sanad-primary">{{ $roleLabel }}</h1>
                     <p class="text-xs text-slate-500 font-medium">
-                        {{ $isAr ? 'مساحة عمل مخصصة بصلاحيات دورك — أهل وسند' : 'Dedicated role-based workspace — Wa Sanad' }}
+                        {{ $isAr ? 'مساحة عمل مخصصة بصلاحيات دورك — هديتي' : 'Dedicated role-based workspace — Hadeyati' }}
                     </p>
                 </div>
                 <div class="flex items-center gap-2 text-xs">

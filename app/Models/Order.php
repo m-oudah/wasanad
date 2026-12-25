@@ -138,8 +138,8 @@ class Order extends Model
     {
         if ($this->isBlindPool()) {
             return app()->getLocale() === 'ar'
-                ? 'أسرة موثقة (محمية الخصوصية — ' . ($this->beneficiary?->code ?? 'أهل وسند') . ')'
-                : 'Verified Family (Privacy Protected — ' . ($this->beneficiary?->code ?? 'Wa Sanad') . ')';
+                ? 'أسرة موثقة (محمية الخصوصية — ' . ($this->beneficiary?->code ?? 'هديتي') . ')'
+                : 'Verified Family (Privacy Protected — ' . ($this->beneficiary?->code ?? 'Hadeyati') . ')';
         }
 
         return (string) $this->recipient_name_encrypted;

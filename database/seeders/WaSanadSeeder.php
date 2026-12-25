@@ -146,9 +146,9 @@ class WaSanadSeeder extends Seeder
 
         // 4. Users for the 3 platform roles (Admin, Organization/Initiative, Distributor)
         User::updateOrCreate(
-            ['email' => 'admin@wasanad.com'],
+            ['email' => 'admin@hadeyati.com'],
             [
-                'name' => 'مدير منصة أهل وسند',
+                'name' => 'مدير منصة هديتي',
                 'password' => Hash::make('password'),
                 'role' => User::ROLE_ADMIN,
                 'phone' => '+970599000001',
@@ -158,7 +158,7 @@ class WaSanadSeeder extends Seeder
         );
 
         User::updateOrCreate(
-            ['email' => 'org@wasanad.com'],
+            ['email' => 'org@hadeyati.com'],
             [
                 'name' => 'مؤسسة / مبادر السند للتكافل',
                 'organization_name' => 'مؤسسة السند للتكافل الإنساني',
@@ -171,7 +171,7 @@ class WaSanadSeeder extends Seeder
         );
 
         User::updateOrCreate(
-            ['email' => 'distributor@wasanad.com'],
+            ['email' => 'distributor@hadeyati.com'],
             [
                 'name' => 'أحمد الموزع الميداني',
                 'password' => Hash::make('password'),
@@ -184,7 +184,7 @@ class WaSanadSeeder extends Seeder
         );
 
         $demoCustomer = User::updateOrCreate(
-            ['email' => 'customer@wasanad.com'],
+            ['email' => 'customer@hadeyati.com'],
             [
                 'name' => 'طارق المشتري',
                 'password' => Hash::make('password'),
@@ -340,6 +340,8 @@ class WaSanadSeeder extends Seeder
                 'type' => 'single_item',
                 'name_ar' => 'كيس طحين أبيض (25 كجم)',
                 'name_en' => 'White Flour Sack (25 kg)',
+                'unit_size_ar' => '25 كجم',
+                'unit_size_en' => '25 kg',
                 'short_desc_ar' => 'صنف أساسي منفرد عالي الجودة — متاح للأفراد وطلبات المؤسسات.',
                 'short_desc_en' => 'High-grade essential single item — available for individuals and organizations.',
                 'description_ar' => 'كيس طحين أبيض فاخر وزن 25 كجم مناسب للخبز المنزلي اليومي.',
@@ -359,6 +361,8 @@ class WaSanadSeeder extends Seeder
                 'type' => 'single_item',
                 'name_ar' => 'عبوة زيت طهي نباتي (5 لتر)',
                 'name_en' => 'Cooking Oil Jerrycan (5 L)',
+                'unit_size_ar' => '5 لتر',
+                'unit_size_en' => '5 L',
                 'short_desc_ar' => 'عبوة زيت طهي نقي 5 لتر كإهداء مباشر أو ضمن طلبات الكميات.',
                 'short_desc_en' => 'Pure 5-liter cooking oil container for direct gifting or bulk campaigns.',
                 'description_ar' => 'زيت طهي نباتي نقي عبوة 5 لتر مغلفة بشكل محكم وآمن.',
@@ -372,12 +376,54 @@ class WaSanadSeeder extends Seeder
                 'stocks' => ['north' => 8, 'gaza' => 40, 'middle' => 55, 'khan_yunis' => 35, 'rafah' => 15],
             ],
             [
+                'slug' => 'basmati-rice-1kg',
+                'image_path' => 'images/item-flour.jpg',
+                'category' => 'essential-items',
+                'type' => 'single_item',
+                'name_ar' => 'كيس أرز بسمتي فاخر',
+                'name_en' => 'Premium Basmati Rice Bag',
+                'unit_size_ar' => '1 كجم',
+                'unit_size_en' => '1 kg',
+                'short_desc_ar' => 'أرز بسمتي حبة طويلة عالي الجودة بوزن 1 كجم.',
+                'short_desc_en' => 'Long-grain premium basmati rice, 1 kg pack.',
+                'description_ar' => 'كيس أرز بسمتي فاخر وزن 1 كجم متوفر للإهداء المباشر أو الإضافة داخل السلال.',
+                'description_en' => '1 kg bag of premium long-grain basmati rice.',
+                'price_usd' => 3.50,
+                'orders_count' => 28,
+                'show_orders_count' => true,
+                'is_featured' => false,
+                'sort_order' => 8,
+                'contents' => [],
+                'stocks' => ['north' => 100, 'gaza' => 100, 'middle' => 100, 'khan_yunis' => 100, 'rafah' => 100],
+            ],
+            [
+                'slug' => 'fava-beans-can-400g',
+                'image_path' => 'images/basket-baraka.jpg',
+                'category' => 'essential-items',
+                'type' => 'single_item',
+                'name_ar' => 'علبة فول مدمس',
+                'name_en' => 'Canned Fava Beans',
+                'unit_size_ar' => '400 جم',
+                'unit_size_en' => '400 g',
+                'short_desc_ar' => 'علبة فول مدمس جاهز عالية الجودة بوزن 400 جم.',
+                'short_desc_en' => 'Ready-to-serve canned fava beans, 400 g.',
+                'description_ar' => 'علبة فول مدمس بوزن 400 جم مناسبة للإفطار والعشاء.',
+                'description_en' => '400 g canned fava beans.',
+                'price_usd' => 1.60,
+                'orders_count' => 19,
+                'show_orders_count' => true,
+                'is_featured' => false,
+                'sort_order' => 9,
+                'contents' => [],
+                'stocks' => ['north' => 100, 'gaza' => 100, 'middle' => 100, 'khan_yunis' => 100, 'rafah' => 100],
+            ],
+            [
                 'slug' => 'custom-sanad-basket',
                 'image_path' => 'images/basket-custom.jpg',
                 'category' => 'custom-baskets',
                 'type' => 'custom_basket',
-                'name_ar' => 'سلة سند المخصصة (اختيارك الشخصي)',
-                'name_en' => 'Custom Sanad Basket (Build Your Own)',
+                'name_ar' => 'سلة هديتي المخصصة (اختيارك الشخصي)',
+                'name_en' => 'Custom Hadeyati Basket (Build Your Own)',
                 'short_desc_ar' => 'ابدأ بالسلة الأساسية وأضف تفضيلاتك ورسالتك الخاصة.',
                 'short_desc_en' => 'Start with the base basket and tailor it with your preferences and message.',
                 'description_ar' => 'خيار مرن يتيح لك تخصيص السلة الغذائية مع تغليف هدية وبطاقة إهداء مخصصة.',
@@ -403,14 +449,16 @@ class WaSanadSeeder extends Seeder
                     'type' => $it['type'],
                     'name_ar' => $it['name_ar'],
                     'name_en' => $it['name_en'],
+                    'unit_size_ar' => $it['unit_size_ar'] ?? null,
+                    'unit_size_en' => $it['unit_size_en'] ?? null,
                     'short_desc_ar' => $it['short_desc_ar'],
                     'short_desc_en' => $it['short_desc_en'],
                     'description_ar' => $it['description_ar'],
                     'description_en' => $it['description_en'],
                     'price_usd' => $it['price_usd'],
                     'image_path' => $it['image_path'] ?? 'images/fallback-basket.svg',
-                    'image_alt_ar' => $it['name_ar'] . ' - منصة أهل وسند',
-                    'image_alt_en' => $it['name_en'] . ' - Wa Sanad Platform',
+                    'image_alt_ar' => $it['name_ar'] . ' - منصة هديتي',
+                    'image_alt_en' => $it['name_en'] . ' - Hadeyati Platform',
                     'orders_count' => $it['orders_count'],
                     'show_orders_count' => $it['show_orders_count'],
                     'is_featured' => $it['is_featured'],
@@ -450,8 +498,8 @@ class WaSanadSeeder extends Seeder
                 'code' => 'dignified_standard',
                 'name_ar' => 'تغليف إهداء كريم (مجاني)',
                 'name_en' => 'Dignified Gift Wrap (Free)',
-                'description_ar' => 'صندوق نظيف محكم الإغلاق يحفظ الخصوصية وبطاقة «هدية من أهل وسند».',
-                'description_en' => 'Clean sealed box preserving dignity with a Wa Sanad gift card.',
+                'description_ar' => 'صندوق نظيف محكم الإغلاق يحفظ الخصوصية وبطاقة «هدية من هديتي».',
+                'description_en' => 'Clean sealed box preserving dignity with a Hadeyati gift card.',
                 'price_usd' => 0.00,
                 'is_default' => true,
                 'sort_order' => 1,
@@ -522,23 +570,23 @@ class WaSanadSeeder extends Seeder
                 'code' => 'blind_otp_delivery',
                 'name_ar' => 'رسالة رمز التسليم السري (Blind OTP)',
                 'name_en' => 'Blind OTP Delivery Verification SMS',
-                'body_ar' => 'أهل وسند: وصلتكم هدية كريمة (طلب :order_number). رمز استلامكم السري هو :otp — يُرجى إعطاؤه للموزع عند التسليم فقط.',
-                'body_en' => 'Wa Sanad: A dignified gift is on its way (Order :order_number). Your private delivery code is :otp — share it with the distributor upon receipt.',
+                'body_ar' => 'هديتي: وصلتكم هدية كريمة (طلب :order_number). رمز استلامكم السري هو :otp — يُرجى إعطاؤه للموزع عند التسليم فقط.',
+                'body_en' => 'Hadeyati: A dignified gift is on its way (Order :order_number). Your private delivery code is :otp — share it with the distributor upon receipt.',
             ],
             [
                 'code' => 'order_confirmed_donor',
                 'name_ar' => 'تأكيد إهداء المانح',
                 'name_en' => 'Donor Gift Confirmation',
-                'body_ar' => 'شكراً لعطائكم عبر أهل وسند. تم تأكيد طلب الإهداء رقم :order_number وجارٍ تجهيزه.',
-                'body_en' => 'Thank you for gifting with Wa Sanad. Your gift order :order_number is confirmed and being prepared.',
+                'body_ar' => 'شكراً لعطائكم عبر هديتي. تم تأكيد طلب الإهداء رقم :order_number وجارٍ تجهيزه.',
+                'body_en' => 'Thank you for gifting with Hadeyati. Your gift order :order_number is confirmed and being prepared.',
             ],
         ];
         foreach ($templates as $tpl) {
             SmsTemplate::updateOrCreate(['code' => $tpl['code']], $tpl + ['is_active' => true]);
         }
 
-        // 10. Sample Organization Previous Benefits & Candidates (for org@wasanad.com)
-        $orgUser = User::query()->where('email', 'org@wasanad.com')->first();
+        // 10. Sample Organization Previous Benefits & Candidates (for org@hadeyati.com)
+        $orgUser = User::query()->where('email', 'org@hadeyati.com')->first();
         $basketItem = Item::query()->where('slug', 'al-karama-family-basket')->first();
         $flourItem = Item::query()->where('slug', 'flour-sack-25kg')->first();
         $babyItem = Item::query()->where('slug', 'infant-warmth-care-pack')->first();
@@ -630,7 +678,7 @@ class WaSanadSeeder extends Seeder
             }
         }
 
-        // 11. Sample Customer Purchase History (for customer@wasanad.com)
+        // 11. Sample Customer Purchase History (for customer@hadeyati.com)
         if ($demoCustomer && $basketItem && $flourItem) {
             $custOrd1 = Order::updateOrCreate(
                 ['order_number' => 'WS-CUST-2001'],

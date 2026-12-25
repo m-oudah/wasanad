@@ -52,11 +52,11 @@
         <div class="header">
             <div style="display:flex; align-items:center; gap:14px;">
                 <div style="width:52px; height:52px; border-radius:14px; background:#FFFFFF; padding:4px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
-                    <img src="{{ asset('images/logo-wasanad-icon.png') }}" alt="أهل وسند" style="width:100%; height:100%; object-fit:contain;">
+                    <img src="{{ asset('images/logo-wasanad-icon.png') }}?v=3" alt="هديتي" style="width:100%; height:100%; object-fit:contain;">
                 </div>
                 <div>
                     <div class="brand">{{ $isAr ? 'أهل ' : 'Wa ' }}<span>{{ $isAr ? 'وسند' : 'Sanad' }}</span></div>
-                    <div style="font-size:12px; opacity:0.85;">wasanad.com — {{ $isAr ? 'وصل فاتورة إهداء كريم وتفاصيل الشراء' : 'Dignified Gift Invoice & Purchase Receipt' }}</div>
+                    <div style="font-size:12px; opacity:0.85;">Hadeyati.com — {{ $isAr ? 'وصل فاتورة إهداء كريم وتفاصيل الشراء' : 'Dignified Gift Invoice & Purchase Receipt' }}</div>
                 </div>
             </div>
             <div style="text-align: end;">
@@ -152,7 +152,7 @@
         </div>
 
         <div class="footer">
-            <span>{{ $isAr ? 'منصة أهل وسند (wasanad.com) — الإهداء الكريم والخصوصية أولاً' : 'Wa Sanad (wasanad.com) — Dignified Gifting, Privacy First' }}</span>
+            <span>{{ $isAr ? 'منصة هديتي (Hadeyati.com) — الإهداء الكريم والخصوصية أولاً' : 'Hadeyati (Hadeyati.com) — Dignified Gifting, Privacy First' }}</span>
             <span>Blind OTP Verification • Price Snapshot Locked</span>
         </div>
     </div>

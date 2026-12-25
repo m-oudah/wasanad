@@ -51,7 +51,7 @@ class SmsService
 
         $body = $template
             ? str_replace([':order_number', ':otp'], [$orderNumber, $rawOtp], $template->body_ar)
-            : "أهل وسند: رمز استلام هديتكم للطلب {$orderNumber} هو {$rawOtp}";
+            : "هديتي: رمز استلام هديتكم للطلب {$orderNumber} هو {$rawOtp}";
 
         $messageId = 'PS-SMS-' . strtoupper(substr(bin2hex(random_bytes(4)), 0, 8));
 

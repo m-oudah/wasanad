@@ -12,7 +12,7 @@
                     </div>
                     <div>
                         <div class="text-sm font-black leading-tight">
-                            {{ $isAr ? 'مساعد أهل وسند الذكي' : 'Wa Sanad AI Assistant' }}
+                            {{ $isAr ? 'مساعد هديتي الذكي' : 'Hadeyati AI Assistant' }}
                         </div>
                         <div class="text-[11px] text-white/85 flex items-center gap-1.5 mt-0.5">
                             <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
@@ -77,15 +77,27 @@
         </div>
     @endif
 
-    <!-- Floating Launcher Button -->
+    <!-- Floating Circular Chatbot Icon Button -->
     <button type="button" wire:click="toggle"
-            class="btn-shimmer group flex items-center gap-2.5 px-5 py-3.5 rounded-full bg-gradient-to-r from-sanad-primary via-sanad-emerald to-sanad-primary text-white shadow-xl shadow-sanad-primary/30 hover:scale-105 transition duration-300">
-        <span class="relative flex h-3 w-3">
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-sanad-gold opacity-80"></span>
-            <span class="relative inline-flex rounded-full h-3 w-3 bg-sanad-gold"></span>
-        </span>
-        <span class="text-xs sm:text-sm font-black">
-            {{ $isOpen ? ($isAr ? 'إغلاق المحادثة' : 'Close Chat') : ($isAr ? 'مساعد أهل وسند AI' : 'Wa Sanad AI Chat') }}
-        </span>
+            aria-label="{{ $isAr ? 'مساعد هديتي الذكي' : 'Hadeyati AI Assistant' }}"
+            title="{{ $isAr ? 'مساعد هديتي الذكي' : 'Hadeyati AI Assistant' }}"
+            class="btn-shimmer relative w-14 h-14 rounded-full bg-gradient-to-br from-sanad-primary to-sanad-primaryDark text-white shadow-xl shadow-sanad-primary/35 hover:scale-105 hover:from-sanad-gold hover:to-sanad-goldDark transition duration-300 flex items-center justify-center">
+        @if(!$isOpen)
+            <span class="absolute -top-0.5 -end-0.5 flex h-3.5 w-3.5">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-sanad-gold opacity-85"></span>
+                <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-sanad-gold border-2 border-white"></span>
+            </span>
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                <circle cx="9.5" cy="11.5" r="0.9" fill="currentColor" stroke="none"/>
+                <circle cx="12.5" cy="11.5" r="0.9" fill="currentColor" stroke="none"/>
+                <circle cx="15.5" cy="11.5" r="0.9" fill="currentColor" stroke="none"/>
+            </svg>
+        @else
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+        @endif
     </button>
 </div>

@@ -2,8 +2,8 @@
     $isAr = app()->getLocale() === 'ar';
     $sectionTitles = [
         'overview' => $isAr ? 'نظرة عامة' : 'Overview',
-        'baskets' => $isAr ? 'إنشاء وتعديل السلال' : 'Baskets Builder',
-        'catalog' => $isAr ? 'الأصناف والمخزون والعداد' : 'Catalog & Stock',
+        'baskets' => $isAr ? 'إدارة السلال' : 'Manage Baskets',
+        'catalog' => $isAr ? 'إدارة الأصناف' : 'Manage Items',
         'pricing' => $isAr ? 'تسعيرة المحافظات' : 'Delivery Pricing',
         'beneficiaries' => $isAr ? 'سجل الأسر (Blind Pool)' : 'Beneficiary Pool',
         'orders' => $isAr ? 'الطلبات والاستثناءات' : 'Orders & Exceptions',
@@ -30,10 +30,20 @@
             @endif
         </ol>
 
-        @if($activeTab !== 'baskets')
+        @if($activeTab === 'baskets')
+            <button type="button" wire:click="openCreateBasketModal"
+                    class="px-4 py-2 rounded-xl bg-sanad-gold text-white text-xs font-extrabold hover:bg-sanad-goldDark transition shadow-sm">
+                + {{ $isAr ? 'أضف سلة جديدة' : 'Add New Basket' }}
+            </button>
+        @elseif($activeTab === 'catalog')
+            <button type="button" wire:click="openCreateItemModal"
+                    class="px-4 py-2 rounded-xl bg-sanad-gold text-white text-xs font-extrabold hover:bg-sanad-goldDark transition shadow-sm">
+                + {{ $isAr ? 'أضف صنف جديد' : 'Add New Item' }}
+            </button>
+        @else
             <a href="{{ route('admin.section', ['section' => 'baskets']) }}"
                class="px-3.5 py-1.5 rounded-xl bg-sanad-gold text-white text-xs font-extrabold hover:bg-sanad-goldDark transition">
-                + {{ $isAr ? 'إنشاء / تعديل سلة' : 'Build / Edit Basket' }}
+                🎁 {{ $isAr ? 'إدارة السلال' : 'Manage Baskets' }}
             </a>
         @endif
     </nav>
@@ -52,8 +62,8 @@
                 <div class="text-3xl font-black text-sanad-primary mt-1 ltr-num">{{ $kpis['paid_orders'] }}</div>
             </div>
             <div class="bg-white rounded-2xl border border-sanad-border p-5">
-                <div class="text-xs font-bold text-slate-500">{{ $isAr ? 'إجمالي الإهداءات (USD)' : 'Total Gifting (USD)' }}</div>
-                <div class="text-3xl font-black text-sanad-emerald mt-1 ltr-num">${{ number_format($kpis['revenue_usd'], 2) }}</div>
+                <div class="text-xs font-bold text-slate-500">{{ $isAr ? 'إجمالي الإهداءات (شيكل NIS)' : 'Total Gifting (NIS ₪)' }}</div>
+                <div class="text-3xl font-black text-sanad-emerald mt-1 ltr-num">₪{{ number_format($kpis['revenue_nis'], 2) }}</div>
             </div>
             <div class="bg-white rounded-2xl border border-sanad-border p-5">
                 <div class="text-xs font-bold text-slate-500">{{ $isAr ? 'تسليم Blind OTP / استثنائي' : 'Blind OTP / Exceptions' }}</div>
@@ -80,236 +90,551 @@
             </button>
         </div>
 
-    {{-- ==================== BASKETS BUILDER (CREATE & EDIT COMPONENTS) ==================== --}}
+    {{-- ==================== MANAGE BASKETS (FILTERS + TABLE + POPUP MODAL) ==================== --}}
     @elseif($activeTab === 'baskets')
-        <div class="bg-white rounded-2xl border border-sanad-gold/50 p-6 space-y-5 shadow-sm">
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-sanad-border pb-3">
-                <div>
-                    <h2 class="text-base font-black text-sanad-primary">
-                        🎁 {{ $editingBasketId ? ($isAr ? 'تعديل السلة ومكوناتها' : 'Edit Basket & Contents') : ($isAr ? 'إنشاء سلة جديدة من الأصناف المدخلة مسبقاً' : 'Create New Basket from Existing Items') }}
-                    </h2>
-                    <p class="text-xs text-slate-500 mt-0.5">
-                        {{ $isAr ? 'اختر التصنيف الرئيسي للسلة وأضف مكوناتها من الأصناف المدخلة مسبقاً.' : 'Select the main category and compose the basket from pre-entered items.' }}
-                    </p>
+        <!-- Search & Filter Bar (By Name, Category, Price in NIS) -->
+        <div class="bg-white rounded-2xl border border-sanad-border p-5 shadow-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+                <div class="lg:col-span-4">
+                    <label class="block text-[11px] font-bold text-slate-500 mb-1">{{ $isAr ? 'البحث حسب الاسم' : 'Search by Name' }}</label>
+                    <input type="text" wire:model.live.debounce.250ms="basketSearch"
+                           placeholder="{{ $isAr ? 'ابحث باسم السلة...' : 'Search basket name...' }}"
+                           class="w-full rounded-xl border border-sanad-border bg-sanad-surface px-3.5 py-2 text-xs font-semibold focus:outline-none focus:border-sanad-primary">
                 </div>
-                @if($editingBasketId)
-                    <button type="button" wire:click="resetBasketForm" class="px-3 py-1.5 rounded-xl border border-sanad-border text-xs font-bold text-slate-600">
-                        + {{ $isAr ? 'سلة جديدة' : 'New Basket' }}
-                    </button>
-                @endif
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">{{ $isAr ? 'اسم السلة (عربي)' : 'Basket Name (AR)' }}</label>
-                    <input type="text" wire:model="basketNameAr" class="w-full rounded-xl border border-sanad-border bg-sanad-surface px-3.5 py-2.5 text-xs font-semibold">
-                    @error('basketNameAr') <span class="text-xs text-red-600">{{ $message }}</span> @enderror
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">{{ $isAr ? 'اسم السلة (إنجليزي)' : 'Basket Name (EN)' }}</label>
-                    <input type="text" wire:model="basketNameEn" dir="ltr" class="w-full rounded-xl border border-sanad-border bg-sanad-surface px-3.5 py-2.5 text-xs font-semibold">
-                    @error('basketNameEn') <span class="text-xs text-red-600">{{ $message }}</span> @enderror
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">{{ $isAr ? 'التصنيف الرئيسي' : 'Main Category' }}</label>
-                    <select wire:model="basketCategoryId" class="w-full rounded-xl border border-sanad-border bg-sanad-surface px-3 py-2.5 text-xs font-bold">
-                        @foreach($categories as $cat)
-                            <option value="{{ $cat->id }}">{{ $cat->localized('name') }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">{{ $isAr ? 'السعر الأساسي (USD)' : 'Base Price (USD)' }}</label>
-                    <input type="number" step="0.5" wire:model="basketPriceUsd" dir="ltr" class="w-full rounded-xl border border-sanad-border bg-sanad-surface px-3.5 py-2.5 text-xs font-bold">
-                </div>
-                <div class="md:col-span-4">
-                    <label class="block text-xs font-bold text-slate-600 mb-1">{{ $isAr ? 'وصف مختصر للسلة' : 'Short Description' }}</label>
-                    <input type="text" wire:model="basketShortDescAr" placeholder="{{ $isAr ? 'مثال: سلة متكاملة تكفي أسرة لمدة أسبوعين...' : 'Short description...' }}"
-                           class="w-full rounded-xl border border-sanad-border bg-sanad-surface px-3.5 py-2.5 text-xs font-medium">
-                </div>
-            </div>
-
-            <!-- Add Components from Pre-entered Items -->
-            <div class="rounded-2xl bg-sanad-surface border border-sanad-border p-4 space-y-3">
-                <div class="text-xs font-extrabold text-sanad-primary">
-                    📦 {{ $isAr ? 'إضافة أصناف داخل السلة (من الأصناف المدخلة مسبقاً)' : 'Add Components from Existing Items' }}
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
-                    <div class="sm:col-span-5">
-                        <select wire:model="selectedPresetItemId" class="w-full rounded-xl border border-sanad-border bg-white px-3 py-2 text-xs font-bold">
-                            <option value="">{{ $isAr ? '— اختر صنفاً من الأصناف المسجلة —' : '— Select pre-entered item —' }}</option>
-                            @foreach($presetItems as $pi)
-                                <option value="{{ $pi->id }}">{{ $pi->localized('name') }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="sm:col-span-3">
-                        <input type="text" wire:model="presetQuantityLabelAr" placeholder="{{ $isAr ? 'الكمية (مثال: 5 كجم)' : 'Qty label (AR)' }}" class="w-full rounded-xl border border-sanad-border bg-white px-3 py-2 text-xs font-semibold">
-                    </div>
-                    <div class="sm:col-span-2">
-                        <input type="text" wire:model="presetQuantityLabelEn" dir="ltr" placeholder="5 kg" class="w-full rounded-xl border border-sanad-border bg-white px-3 py-2 text-xs font-semibold">
-                    </div>
-                    <div class="sm:col-span-2">
-                        <button type="button" wire:click="addPresetComponentToBasket" class="w-full py-2 rounded-xl bg-sanad-primary text-white text-xs font-extrabold hover:bg-sanad-primaryDark transition">
-                            + {{ $isAr ? 'إضافة' : 'Add' }}
-                        </button>
-                    </div>
-                </div>
-
-                @error('basketComponentRows') <div class="text-xs text-red-600 font-bold">{{ $message }}</div> @enderror
-
-                @if(!empty($basketComponentRows))
-                    <ul class="divide-y divide-sanad-border bg-white rounded-xl border border-sanad-border overflow-hidden">
-                        @foreach($basketComponentRows as $idx => $row)
-                            <li class="px-4 py-2.5 flex items-center justify-between gap-3 text-xs">
-                                <span class="font-bold text-sanad-primary">{{ $isAr ? $row['label_ar'] : $row['label_en'] }}</span>
-                                <div class="flex items-center gap-3">
-                                    <span class="px-2.5 py-0.5 rounded-lg bg-sanad-goldLight text-sanad-goldDark font-bold">{{ $isAr ? $row['quantity_label_ar'] : $row['quantity_label_en'] }}</span>
-                                    <button type="button" wire:click="removeBasketComponentRow({{ $idx }})" class="text-red-600 font-black hover:underline">✕</button>
-                                </div>
-                            </li>
-                        @endforeach
-                    </ul>
-                @endif
-            </div>
-
-            <div class="flex justify-end">
-                <button type="button" wire:click="saveBasket" class="px-6 py-2.5 rounded-xl bg-sanad-gold text-white text-xs font-extrabold hover:bg-sanad-goldDark transition shadow-sm">
-                    ✓ {{ $editingBasketId ? ($isAr ? 'حفظ تعديلات السلة' : 'Save Basket Changes') : ($isAr ? 'إنشاء السلة وحفظها' : 'Create & Save Basket') }}
-                </button>
-            </div>
-        </div>
-
-        <!-- Existing Baskets List (Click to Edit Components) -->
-        <div class="bg-white rounded-2xl border border-sanad-border overflow-hidden shadow-sm">
-            <div class="px-5 py-3.5 border-b border-sanad-border font-extrabold text-sanad-primary text-sm">
-                {{ $isAr ? 'السلال الحالية (اضغط تعديل لتغيير أصناف السلة أو تصنيفها)' : 'Existing Baskets (Click Edit to Modify Items)' }}
-            </div>
-            <div class="divide-y divide-sanad-border">
-                @foreach($basketsList as $b)
-                    <div class="p-4 flex flex-wrap items-center justify-between gap-4">
-                        <div>
-                            <div class="font-extrabold text-sanad-primary text-sm">{{ $b->localized('name') }}</div>
-                            <div class="text-xs text-slate-500 mt-0.5">
-                                {{ $b->category?->localized('name') }} • <span class="ltr-num font-bold">${{ number_format((float) $b->price_usd, 2) }}</span> • {{ $b->basketItems->count() }} {{ $isAr ? 'أصناف داخل السلة' : 'items' }}
-                            </div>
-                        </div>
-                        <button type="button" wire:click="editBasket({{ $b->id }})" class="px-4 py-2 rounded-xl bg-sanad-primaryLight text-sanad-primary text-xs font-extrabold hover:bg-sanad-primary hover:text-white transition">
-                            ✎ {{ $isAr ? 'تعديل السلة وأصنافها' : 'Edit Basket Items' }}
-                        </button>
-                    </div>
-                @endforeach
-            </div>
-        </div>
-
-    {{-- ==================== CATALOG & STOCK TAB ==================== --}}
-    @elseif($activeTab === 'catalog')
-        <!-- Create New Item -->
-        <div class="bg-white rounded-2xl border border-sanad-border p-6 space-y-4">
-            <h2 class="text-sm font-black text-sanad-primary">{{ $isAr ? 'إضافة سلة أو صنف جديد' : 'Add New Basket or Item' }}</h2>
-            <form wire:submit="createItem" class="grid grid-cols-1 md:grid-cols-6 gap-3 items-end">
-                <div>
-                    <label class="block text-[11px] font-bold text-slate-500 mb-1">{{ $isAr ? 'الاسم بالعربية' : 'Arabic Name' }}</label>
-                    <input type="text" wire:model="newItemNameAr" class="w-full rounded-xl border border-sanad-border bg-sanad-surface px-3 py-2 text-xs font-semibold">
-                </div>
-                <div>
-                    <label class="block text-[11px] font-bold text-slate-500 mb-1">{{ $isAr ? 'الاسم بالإنجليزية' : 'English Name' }}</label>
-                    <input type="text" wire:model="newItemNameEn" dir="ltr" class="w-full rounded-xl border border-sanad-border bg-sanad-surface px-3 py-2 text-xs font-semibold">
-                </div>
-                <div>
+                <div class="lg:col-span-3">
                     <label class="block text-[11px] font-bold text-slate-500 mb-1">{{ $isAr ? 'التصنيف' : 'Category' }}</label>
-                    <select wire:model="newItemCategoryId" class="w-full rounded-xl border border-sanad-border bg-sanad-surface px-3 py-2 text-xs font-bold">
+                    <select wire:model.live="basketFilterCategoryId" class="w-full rounded-xl border border-sanad-border bg-sanad-surface px-3 py-2 text-xs font-bold">
+                        <option value="">{{ $isAr ? 'جميع التصنيفات' : 'All Categories' }}</option>
                         @foreach($categories as $cat)
                             <option value="{{ $cat->id }}">{{ $cat->localized('name') }}</option>
                         @endforeach
                     </select>
                 </div>
-                <div>
-                    <label class="block text-[11px] font-bold text-slate-500 mb-1">{{ $isAr ? 'النوع' : 'Type' }}</label>
-                    <select wire:model="newItemType" class="w-full rounded-xl border border-sanad-border bg-sanad-surface px-3 py-2 text-xs font-bold">
-                        <option value="basket">Basket</option>
-                        <option value="single_item">Single Item</option>
-                        <option value="custom_basket">Custom Basket</option>
+                <div class="lg:col-span-3">
+                    <label class="block text-[11px] font-bold text-slate-500 mb-1">{{ $isAr ? 'السعر (شيكل NIS ₪)' : 'Price Range (NIS ₪)' }}</label>
+                    <select wire:model.live="basketFilterPrice" class="w-full rounded-xl border border-sanad-border bg-sanad-surface px-3 py-2 text-xs font-bold">
+                        <option value="all">{{ $isAr ? 'جميع الأسعار' : 'All Prices' }}</option>
+                        <option value="under_150">{{ $isAr ? 'أقل من 150 ₪' : 'Under ₪150' }}</option>
+                        <option value="150_250">{{ $isAr ? 'من 150 إلى 250 ₪' : '₪150 – ₪250' }}</option>
+                        <option value="over_250">{{ $isAr ? 'أكثر من 250 ₪' : 'Over ₪250' }}</option>
                     </select>
                 </div>
-                <div>
-                    <label class="block text-[11px] font-bold text-slate-500 mb-1">USD</label>
-                    <input type="number" step="0.5" wire:model="newItemPriceUsd" dir="ltr" class="w-full rounded-xl border border-sanad-border bg-sanad-surface px-3 py-2 text-xs font-bold">
+                <div class="lg:col-span-2">
+                    <button type="button" wire:click="resetBasketFilters"
+                            class="w-full py-2 rounded-xl border border-sanad-border text-xs font-bold text-slate-600 hover:border-sanad-primary hover:text-sanad-primary transition">
+                        {{ $isAr ? 'مسح الفلاتر' : 'Reset' }}
+                    </button>
                 </div>
-                <button type="submit" class="py-2 rounded-xl bg-sanad-primary text-white text-xs font-extrabold hover:bg-sanad-primaryDark transition">
-                    + {{ $isAr ? 'إضافة الصنف' : 'Create' }}
-                </button>
-            </form>
+            </div>
         </div>
 
-        <!-- Items Counter Toggle -->
-        <div class="bg-white rounded-2xl border border-sanad-border overflow-hidden">
-            <div class="px-5 py-3.5 border-b border-sanad-border font-extrabold text-sanad-primary text-sm">{{ $isAr ? 'الأصناف وعدّاد الطلبات' : 'Items & Counter Visibility' }}</div>
+        <!-- Baskets Table -->
+        <div class="bg-white rounded-2xl border border-sanad-border overflow-hidden shadow-sm">
+            <div class="px-5 py-4 border-b border-sanad-border flex items-center justify-between gap-3">
+                <h2 class="font-extrabold text-sanad-primary text-sm">
+                    🎁 {{ $isAr ? 'قائمة السلال' : 'All Baskets' }} ({{ $basketsList->count() }})
+                </h2>
+                <button type="button" wire:click="openCreateBasketModal"
+                        class="px-4 py-2 rounded-xl bg-sanad-gold text-white text-xs font-extrabold hover:bg-sanad-goldDark transition shadow-sm">
+                    + {{ $isAr ? 'أضف سلة جديدة' : 'Add New Basket' }}
+                </button>
+            </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-xs sm:text-sm">
                     <thead class="bg-sanad-surface text-xs text-slate-500">
                         <tr>
-                            <th class="px-4 py-3 text-start">{{ $isAr ? 'الصنف' : 'Item' }}</th>
-                            <th class="px-4 py-3 text-center">USD</th>
-                            <th class="px-4 py-3 text-center">orders_count</th>
-                            <th class="px-4 py-3 text-end">{{ $isAr ? 'إظهار العداد' : 'Counter' }}</th>
+                            <th class="px-4 py-3 text-start">{{ $isAr ? 'السلة' : 'Basket' }}</th>
+                            <th class="px-4 py-3 text-start">{{ $isAr ? 'التصنيف' : 'Category' }}</th>
+                            <th class="px-4 py-3 text-center">{{ $isAr ? 'السعر (NIS ₪)' : 'Price (NIS ₪)' }}</th>
+                            <th class="px-4 py-3 text-center">{{ $isAr ? 'عدد الأصناف' : 'Items' }}</th>
+                            <th class="px-4 py-3 text-center">{{ $isAr ? 'مرات الإهداء' : 'Orders' }}</th>
+                            <th class="px-4 py-3 text-end">{{ $isAr ? 'إجراءات' : 'Actions' }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-sanad-border">
-                        @foreach($items as $item)
-                            <tr>
-                                <td class="px-4 py-3 font-bold">{{ $item->localized('name') }}</td>
-                                <td class="px-4 py-3 text-center ltr-num">${{ number_format((float) $item->price_usd, 2) }}</td>
-                                <td class="px-4 py-3 text-center font-black text-sanad-emerald ltr-num">{{ $item->orders_count }}</td>
+                        @forelse($basketsList as $b)
+                            <tr class="hover:bg-sanad-surface/50 transition">
+                                <td class="px-4 py-3">
+                                    <div class="flex items-center gap-3">
+                                        <img src="{{ $b->imageUrl() }}" alt="{{ $b->localized('name') }}" class="w-11 h-11 rounded-xl object-cover border border-sanad-border shrink-0">
+                                        <div>
+                                            <div class="font-extrabold text-sanad-primary">{{ $b->localized('name') }}</div>
+                                            <div class="text-[11px] text-slate-500 line-clamp-1">{{ $b->localized('short_desc') }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-4 py-3 font-semibold text-slate-700">{{ $b->category?->localized('name') }}</td>
+                                <td class="px-4 py-3 text-center font-black text-sanad-primary ltr-num">
+                                    ₪{{ number_format(round((float) $b->price_usd * $nisRate, 2), 2) }}
+                                </td>
+                                <td class="px-4 py-3 text-center">
+                                    <span class="px-2.5 py-0.5 rounded-full bg-sanad-primaryLight text-sanad-primary font-extrabold text-xs ltr-num">
+                                        {{ $b->basketItems->count() }}
+                                    </span>
+                                </td>
+                                <td class="px-4 py-3 text-center font-bold text-sanad-gold ltr-num">{{ $b->orders_count }}</td>
                                 <td class="px-4 py-3 text-end">
-                                    <button wire:click="toggleItemCounter({{ $item->id }})" class="px-3 py-1 rounded-lg text-xs font-bold {{ $item->show_orders_count ? 'bg-sanad-emeraldLight text-sanad-emerald' : 'bg-slate-100 text-slate-500' }}">
-                                        {{ $item->show_orders_count ? ($isAr ? 'ظاهر' : 'Visible') : ($isAr ? 'مخفي' : 'Hidden') }}
+                                    <button type="button" wire:click="editBasket({{ $b->id }})"
+                                            class="px-3.5 py-1.5 rounded-xl bg-sanad-primaryLight text-sanad-primary text-xs font-extrabold hover:bg-sanad-primary hover:text-white transition">
+                                        ✎ {{ $isAr ? 'تعديل' : 'Edit' }}
                                     </button>
                                 </td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr>
+                                <td colspan="6" class="px-4 py-10 text-center text-slate-400 text-xs">
+                                    {{ $isAr ? 'لا توجد سلال مطابقة لخيارات البحث والفلترة.' : 'No baskets match your filters.' }}
+                                </td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
         </div>
 
-        <!-- Per-Governorate Stock Manager -->
+        {{-- Create / Edit Basket Popup Modal --}}
+        @if($showBasketModal)
+            <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+                 wire:click.self="closeBasketModal"
+                 role="dialog" aria-modal="true">
+                <div class="bg-white rounded-3xl border border-sanad-border shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 relative">
+                    <div class="flex items-center justify-between border-b border-sanad-border pb-3">
+                        <div>
+                            <h3 class="text-lg font-black text-sanad-primary">
+                                🎁 {{ $editingBasketId ? ($isAr ? 'تعديل بيانات السلة ومكوناتها' : 'Edit Basket & Contents') : ($isAr ? 'إضافة سلة جديدة' : 'Add New Basket') }}
+                            </h3>
+                            <p class="text-xs text-slate-500 mt-0.5">
+                                {{ $isAr ? 'أدخل بيانات السلة بعملة الشيكل (NIS ₪) واختر مكوناتها من الأصناف المدخلة مسبقاً.' : 'Enter basket details in NIS (₪) and compose items.' }}
+                            </p>
+                        </div>
+                        <button type="button" wire:click="closeBasketModal"
+                                class="w-9 h-9 rounded-xl bg-sanad-surface border border-sanad-border text-sanad-slate font-black text-sm hover:bg-red-50 hover:text-red-600 transition">
+                            ✕
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">{{ $isAr ? 'اسم السلة (عربي)' : 'Basket Name (AR)' }}</label>
+                            <input type="text" wire:model="basketNameAr" class="w-full rounded-xl border border-sanad-border bg-sanad-surface px-3.5 py-2.5 text-xs font-semibold">
+                            @error('basketNameAr') <span class="text-xs text-red-600 font-bold">{{ $message }}</span> @enderror
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">{{ $isAr ? 'اسم السلة (إنجليزي)' : 'Basket Name (EN)' }}</label>
+                            <input type="text" wire:model="basketNameEn" dir="ltr" class="w-full rounded-xl border border-sanad-border bg-sanad-surface px-3.5 py-2.5 text-xs font-semibold">
+                            @error('basketNameEn') <span class="text-xs text-red-600 font-bold">{{ $message }}</span> @enderror
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">{{ $isAr ? 'التصنيف الرئيسي' : 'Main Category' }}</label>
+                            <select wire:model="basketCategoryId" class="w-full rounded-xl border border-sanad-border bg-sanad-surface px-3 py-2.5 text-xs font-bold">
+                                @foreach($categories as $cat)
+                                    <option value="{{ $cat->id }}">{{ $cat->localized('name') }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">{{ $isAr ? 'السعر الأساسي (شيكل NIS ₪)' : 'Base Price (NIS ₪)' }}</label>
+                            <input type="number" step="1" wire:model="basketPriceNis" dir="ltr" class="w-full rounded-xl border border-sanad-border bg-sanad-surface px-3.5 py-2.5 text-xs font-bold">
+                            @error('basketPriceNis') <span class="text-xs text-red-600 font-bold">{{ $message }}</span> @enderror
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">{{ $isAr ? 'وصف مختصر للسلة' : 'Short Description' }}</label>
+                            <input type="text" wire:model="basketShortDescAr" placeholder="{{ $isAr ? 'مثال: سلة متكاملة تكفي أسرة لمدة أسبوعين...' : 'Short description...' }}"
+                                   class="w-full rounded-xl border border-sanad-border bg-sanad-surface px-3.5 py-2.5 text-xs font-medium">
+                        </div>
+                    </div>
+
+                    <!-- Add & Customize Components (Same UX as Checkout Step 1) -->
+                    <div class="rounded-2xl bg-sanad-surface/60 border border-sanad-border p-4 space-y-4">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <div class="text-xs font-extrabold text-sanad-primary">
+                                    📦 {{ $isAr ? 'أصناف السلة وتخصيص الكميات' : 'Basket Items & Quantities' }}
+                                </div>
+                                <div class="text-[11px] text-slate-500 mt-0.5">
+                                    {{ $isAr ? 'أضف الأصناف وعدّل العدد بأزرار (+/-) أو احذف أي صنف وسيتحدّث السعر تلقائياً.' : 'Add items, adjust quantities with (+/-), or remove items — price updates automatically.' }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Components List -->
+                        <div class="space-y-2.5">
+                            @forelse($basketComponentRows as $idx => $row)
+                                @php
+                                    $rowQty = max(1, (int) ($row['qty'] ?? 1));
+                                    $rowUnitNis = (float) ($row['unit_price_nis'] ?? 0);
+                                    $rowTotalNis = $rowUnitNis * $rowQty;
+                                @endphp
+                                <div class="rounded-2xl border border-sanad-border bg-white p-3.5 flex flex-wrap items-center justify-between gap-3 hover:border-sanad-primary/40 transition">
+                                    <div class="min-w-0 flex-1">
+                                        <div class="font-extrabold text-xs sm:text-sm text-sanad-primary">
+                                            {{ $isAr ? $row['label_ar'] : $row['label_en'] }}
+                                        </div>
+                                        <div class="text-[11px] text-slate-500 mt-0.5 ltr-num font-bold">
+                                            ₪{{ number_format($rowUnitNis, 2) }}
+                                        </div>
+                                    </div>
+
+                                    <!-- Quantity Stepper -->
+                                    <div class="flex items-center gap-2">
+                                        <button type="button" wire:click="decrementBasketComponent({{ $idx }})"
+                                                class="w-8 h-8 rounded-xl bg-sanad-surface border border-sanad-border font-black text-sm hover:border-sanad-primary transition">-</button>
+                                        <span class="w-8 text-center font-black text-sm text-sanad-primary ltr-num">{{ $rowQty }}</span>
+                                        <button type="button" wire:click="incrementBasketComponent({{ $idx }})"
+                                                class="w-8 h-8 rounded-xl bg-sanad-surface border border-sanad-border font-black text-sm hover:border-sanad-primary transition">+</button>
+                                    </div>
+
+                                    <!-- Row Subtotal + Delete -->
+                                    <div class="flex items-center gap-3">
+                                        <span class="font-black text-xs sm:text-sm text-sanad-primary ltr-num min-w-[70px] text-end">
+                                            ₪{{ number_format($rowTotalNis, 2) }}
+                                        </span>
+                                        <button type="button" wire:click="removeBasketComponentRow({{ $idx }})" title="{{ $isAr ? 'حذف العنصر' : 'Remove item' }}"
+                                                class="w-8 h-8 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-black hover:bg-red-600 hover:text-white transition">
+                                            ✕
+                                        </button>
+                                    </div>
+                                </div>
+                            @empty
+                                <div class="rounded-2xl border border-dashed border-sanad-gold/60 bg-white/70 p-5 text-center text-xs text-slate-500">
+                                    {{ $isAr ? 'لم يتم إضافة أصناف للسلة بعد. اختر صنفاً من القائمة أدناه لإضافته.' : 'No items added yet. Select an item below to add it.' }}
+                                </div>
+                            @endforelse
+                        </div>
+
+                        <!-- Add Item to Basket Bar (Searchable Dropdown) -->
+                        @php
+                            $presetDropdownItems = $presetItems->map(fn ($pi) => [
+                                'id' => $pi->id,
+                                'name' => $pi->localized('name'),
+                                'search' => mb_strtolower($pi->name_ar . ' ' . $pi->name_en),
+                                'price' => '₪' . number_format(round((float) $pi->price_usd * $nisRate, 2), 2),
+                            ])->values();
+                        @endphp
+                        <div class="rounded-2xl bg-sanad-goldLight/60 border border-sanad-gold/40 p-3.5 flex flex-wrap items-center gap-2.5"
+                             x-data="{
+                                open: false,
+                                search: '',
+                                items: @js($presetDropdownItems),
+                                selectedId: @entangle('selectedPresetItemId'),
+                                get filtered() {
+                                    const q = this.search.trim().toLowerCase();
+                                    if (!q) return this.items;
+                                    return this.items.filter(i => i.search.includes(q));
+                                },
+                                get selectedLabel() {
+                                    const found = this.items.find(i => String(i.id) === String(this.selectedId));
+                                    return found ? `${found.name} (+${found.price})` : '';
+                                },
+                                pick(item) {
+                                    this.selectedId = item.id;
+                                    this.open = false;
+                                    this.search = '';
+                                }
+                             }"
+                             @click.outside="open = false">
+                            <div class="relative flex-1 min-w-[220px]">
+                                <button type="button"
+                                        @click="open = !open; if (open) { $nextTick(() => $refs.presetSearchInput.focus()) }"
+                                        class="w-full rounded-xl border border-sanad-border bg-white px-3.5 py-2.5 text-xs font-bold flex items-center justify-between gap-2 text-start hover:border-sanad-primary transition">
+                                    <span class="truncate" :class="selectedLabel ? 'text-sanad-primary' : 'text-slate-500'"
+                                          x-text="selectedLabel || '+ {{ $isAr ? 'اختر صنفاً لإضافته للسلة...' : 'Select an item to add to basket...' }}'"></span>
+                                    <span class="text-slate-400 text-[10px] shrink-0 transition-transform" :class="open ? 'rotate-180' : ''">▾</span>
+                                </button>
+
+                                <!-- Dropdown Panel with Search Box -->
+                                <div x-show="open" x-transition.opacity
+                                     style="display: none;"
+                                     class="absolute bottom-full mb-1.5 inset-x-0 z-50 rounded-2xl border border-sanad-border bg-white shadow-2xl overflow-hidden">
+                                    <div class="p-2 border-b border-sanad-border bg-sanad-surface">
+                                        <input type="text"
+                                               x-ref="presetSearchInput"
+                                               x-model="search"
+                                               placeholder="🔍 {{ $isAr ? 'ابحث عن صنف بالاسم...' : 'Search item by name...' }}"
+                                               class="w-full rounded-xl border border-sanad-border bg-white px-3 py-2 text-xs font-semibold focus:outline-none focus:border-sanad-primary">
+                                    </div>
+                                    <ul class="max-h-52 overflow-y-auto divide-y divide-sanad-border/60">
+                                        <template x-for="item in filtered" :key="item.id">
+                                            <li>
+                                                <button type="button"
+                                                        @click="pick(item)"
+                                                        class="w-full px-3.5 py-2.5 text-xs flex items-center justify-between gap-2 hover:bg-sanad-primaryLight/70 transition text-start"
+                                                        :class="String(selectedId) === String(item.id) ? 'bg-sanad-primaryLight font-extrabold text-sanad-primary' : 'font-semibold text-sanad-slate'">
+                                                    <span class="truncate" x-text="item.name"></span>
+                                                    <span class="ltr-num font-extrabold text-sanad-goldDark shrink-0" x-text="'+' + item.price"></span>
+                                                </button>
+                                            </li>
+                                        </template>
+                                        <li x-show="filtered.length === 0" class="px-3.5 py-4 text-center text-xs text-slate-400">
+                                            {{ $isAr ? 'لا توجد أصناف مطابقة للبحث' : 'No matching items found' }}
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <button type="button" wire:click="addPresetComponentToBasket"
+                                    class="px-4 py-2.5 rounded-xl bg-sanad-gold text-white text-xs font-extrabold hover:bg-sanad-goldDark transition">
+                                + {{ $isAr ? 'إضافة للسلة' : 'Add to Basket' }}
+                            </button>
+                        </div>
+
+                        @error('basketComponentRows') <div class="text-xs text-red-600 font-bold">{{ $message }}</div> @enderror
+                    </div>
+
+                    <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-sanad-border">
+                        <button type="button" wire:click="closeBasketModal" class="px-5 py-2.5 rounded-xl border border-sanad-border text-xs font-bold text-slate-600">
+                            {{ $isAr ? 'إلغاء' : 'Cancel' }}
+                        </button>
+                        <button type="button" wire:click="saveBasket" class="px-6 py-2.5 rounded-xl bg-sanad-gold text-white text-xs font-extrabold hover:bg-sanad-goldDark transition shadow-sm">
+                            ✓ {{ $editingBasketId ? ($isAr ? 'حفظ تعديلات السلة' : 'Save Changes') : ($isAr ? 'إنشاء السلة وحفظها' : 'Create Basket') }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        @endif
+
+    {{-- ==================== MANAGE INDIVIDUAL ITEMS TAB (NO STOCK) ==================== --}}
+    @elseif($activeTab === 'catalog')
+        <!-- Header + Search & Filters -->
+        <div class="bg-white rounded-2xl border border-sanad-border p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-black text-sanad-primary">📦 {{ $isAr ? 'إدارة الأصناف الفردية' : 'Manage Individual Products' }}</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        {{ $isAr ? 'أضف وعدّل واحذف المنتجات الفردية (مثل كيس طحين، علبة فول، كيس رز 1 كجم) وتحكم في إظهارها أو إخفائها على المنصة دون الحاجة لإدارة مخزون.' : 'Add, edit, or delete individual products with size, NIS price, photo, and visibility toggle.' }}
+                    </p>
+                </div>
+                <button type="button" wire:click="openCreateItemModal"
+                        class="px-5 py-2.5 rounded-xl bg-sanad-gold text-white text-xs font-extrabold hover:bg-sanad-goldDark transition shadow-sm">
+                    + {{ $isAr ? 'أضف صنف جديد' : 'Add New Item' }}
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-2 border-t border-sanad-border">
+                <div class="sm:col-span-5">
+                    <input type="text" wire:model.live.debounce.250ms="itemSearch"
+                           placeholder="🔍 {{ $isAr ? 'ابحث باسم الصنف أو الحجم (مثال: طحين، فول، 1 كجم)...' : 'Search by item name or size...' }}"
+                           class="w-full rounded-xl border border-sanad-border bg-sanad-surface px-3.5 py-2.5 text-xs font-semibold">
+                </div>
+                <div class="sm:col-span-3">
+                    <select wire:model.live="itemFilterCategoryId" class="w-full rounded-xl border border-sanad-border bg-sanad-surface px-3 py-2.5 text-xs font-bold">
+                        <option value="">{{ $isAr ? 'كل التصنيفات' : 'All Categories' }}</option>
+                        @foreach($categories as $cat)
+                            <option value="{{ $cat->id }}">{{ $cat->localized('name') }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="sm:col-span-2">
+                    <select wire:model.live="itemFilterStatus" class="w-full rounded-xl border border-sanad-border bg-sanad-surface px-3 py-2.5 text-xs font-bold">
+                        <option value="all">{{ $isAr ? 'كل الحالات' : 'All Statuses' }}</option>
+                        <option value="available">{{ $isAr ? 'متاح على المنصة' : 'Available (Shown)' }}</option>
+                        <option value="hidden">{{ $isAr ? 'غير متاح (مخفي)' : 'Unavailable (Hidden)' }}</option>
+                    </select>
+                </div>
+                <div class="sm:col-span-2">
+                    <button type="button" wire:click="resetItemFilters"
+                            class="w-full py-2.5 rounded-xl border border-sanad-border text-xs font-bold text-slate-600 hover:bg-sanad-surface transition">
+                        ↺ {{ $isAr ? 'إعادة ضبط' : 'Reset' }}
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Individual Products Table -->
         <div class="bg-white rounded-2xl border border-sanad-border overflow-hidden">
-            <div class="px-5 py-3.5 border-b border-sanad-border font-extrabold text-sanad-primary text-sm">{{ $isAr ? 'إدارة المخزون حسب المحافظة' : 'Per-Governorate Stock Control' }}</div>
-            <div class="overflow-x-auto max-h-96">
-                <table class="w-full text-xs">
-                    <thead class="bg-sanad-surface text-slate-500 sticky top-0">
+            <div class="px-5 py-3.5 border-b border-sanad-border flex items-center justify-between">
+                <span class="font-extrabold text-sanad-primary text-sm">
+                    {{ $isAr ? 'قائمة الأصناف الفردية' : 'Individual Products List' }}
+                    <span class="text-xs text-slate-400 font-bold ltr-num">({{ $singleItemsList->count() }})</span>
+                </span>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-xs sm:text-sm">
+                    <thead class="bg-sanad-surface text-xs text-slate-500">
                         <tr>
-                            <th class="px-4 py-2.5 text-start">{{ $isAr ? 'الصنف' : 'Item' }}</th>
-                            <th class="px-4 py-2.5 text-start">{{ $isAr ? 'المحافظة' : 'Governorate' }}</th>
-                            <th class="px-4 py-2.5 text-center">{{ $isAr ? 'الحالة' : 'Status' }}</th>
-                            <th class="px-4 py-2.5 text-end">{{ $isAr ? 'الكمية المتاحة' : 'Quantity' }}</th>
+                            <th class="px-4 py-3 text-start">{{ $isAr ? 'الصنف' : 'Product' }}</th>
+                            <th class="px-4 py-3 text-start">{{ $isAr ? 'التصنيف' : 'Category' }}</th>
+                            <th class="px-4 py-3 text-center">{{ $isAr ? 'الحجم / الوزن / السعة' : 'Size / Weight' }}</th>
+                            <th class="px-4 py-3 text-center">{{ $isAr ? 'السعر (NIS ₪)' : 'Price (NIS ₪)' }}</th>
+                            <th class="px-4 py-3 text-center">{{ $isAr ? 'حالة العرض على المنصة' : 'Platform Visibility' }}</th>
+                            <th class="px-4 py-3 text-end">{{ $isAr ? 'إجراءات' : 'Actions' }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-sanad-border">
-                        @foreach($stocks as $st)
-                            <tr>
-                                <td class="px-4 py-2 font-bold">{{ $st->item?->localized('name') }}</td>
-                                <td class="px-4 py-2">{{ $st->governorate?->localized('name') }}</td>
-                                <td class="px-4 py-2 text-center font-bold">{{ $st->availability_status }}</td>
-                                <td class="px-4 py-2 text-end">
+                        @forelse($singleItemsList as $item)
+                            <tr class="hover:bg-sanad-surface/50 transition {{ !$item->is_active ? 'opacity-65' : '' }}">
+                                <td class="px-4 py-3">
+                                    <div class="flex items-center gap-3">
+                                        <img src="{{ $item->imageUrl() }}" alt="{{ $item->localized('name') }}"
+                                             class="w-11 h-11 rounded-xl object-cover border border-sanad-border shrink-0">
+                                        <div>
+                                            <div class="font-extrabold text-sanad-primary">{{ $item->name_ar }}</div>
+                                            <div class="text-[11px] text-slate-500" dir="ltr">{{ $item->name_en }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-4 py-3 font-semibold text-slate-700">{{ $item->category?->localized('name') }}</td>
+                                <td class="px-4 py-3 text-center">
+                                    @if($item->unit_size_ar || $item->unit_size_en)
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-slate-200/80 border border-slate-300/70 text-[11px] font-bold text-slate-600">
+                                            {{ $isAr ? ($item->unit_size_ar ?: $item->unit_size_en) : ($item->unit_size_en ?: $item->unit_size_ar) }}
+                                        </span>
+                                    @else
+                                        <span class="text-slate-400 text-xs">—</span>
+                                    @endif
+                                </td>
+                                <td class="px-4 py-3 text-center font-black text-sanad-primary ltr-num">
+                                    ₪{{ number_format(round((float) $item->price_usd * $nisRate, 2), 2) }}
+                                </td>
+                                <td class="px-4 py-3 text-center">
+                                    <button type="button" wire:click="toggleItemAvailability({{ $item->id }})"
+                                            class="px-3 py-1 rounded-full text-xs font-extrabold transition {{ $item->is_active ? 'bg-sanad-emeraldLight text-sanad-emerald hover:bg-sanad-emerald hover:text-white' : 'bg-red-50 text-red-600 border border-red-200 hover:bg-red-600 hover:text-white' }}">
+                                        {{ $item->is_active ? ($isAr ? '✓ متاح (معروض)' : '✓ Available') : ($isAr ? '✕ غير متاح (مخفي)' : '✕ Hidden') }}
+                                    </button>
+                                </td>
+                                <td class="px-4 py-3 text-end">
                                     <div class="inline-flex items-center gap-1.5">
-                                        <input type="number" min="0" wire:model="stockEdits.{{ $st->id }}" dir="ltr" class="w-20 rounded-lg border border-sanad-border px-2 py-1 text-center font-bold">
-                                        <button wire:click="updateStock({{ $st->id }})" class="px-2.5 py-1 rounded-lg bg-sanad-primary text-white font-bold">{{ $isAr ? 'حفظ' : 'Save' }}</button>
+                                        <button type="button" wire:click="editSingleItem({{ $item->id }})"
+                                                class="px-3 py-1.5 rounded-xl bg-sanad-primaryLight text-sanad-primary text-xs font-extrabold hover:bg-sanad-primary hover:text-white transition">
+                                            ✎ {{ $isAr ? 'تعديل' : 'Edit' }}
+                                        </button>
+                                        <button type="button"
+                                                wire:click="deleteSingleItem({{ $item->id }})"
+                                                wire:confirm="{{ $isAr ? 'هل أنت متأكد من حذف هذا الصنف نهائياً؟' : 'Are you sure you want to delete this item?' }}"
+                                                class="px-3 py-1.5 rounded-xl bg-red-50 text-red-600 border border-red-200 text-xs font-extrabold hover:bg-red-600 hover:text-white transition">
+                                            🗑 {{ $isAr ? 'حذف' : 'Delete' }}
+                                        </button>
                                     </div>
                                 </td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr>
+                                <td colspan="6" class="px-4 py-10 text-center text-slate-400 text-xs">
+                                    {{ $isAr ? 'لا توجد أصناف فردية مطابقة لخيارات البحث.' : 'No individual items match your search.' }}
+                                </td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
         </div>
+
+        {{-- Add / Edit Individual Product Popup Modal --}}
+        @if($showItemModal)
+            <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+                 wire:click.self="closeItemModal"
+                 role="dialog" aria-modal="true">
+                <div class="bg-white rounded-3xl border border-sanad-border shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 relative">
+                    <div class="flex items-center justify-between border-b border-sanad-border pb-3">
+                        <div>
+                            <h3 class="text-lg font-black text-sanad-primary">
+                                📦 {{ $editingItemId ? ($isAr ? 'تعديل بيانات الصنف' : 'Edit Product') : ($isAr ? 'إضافة صنف فردي جديد' : 'Add New Product') }}
+                            </h3>
+                            <p class="text-xs text-slate-500 mt-0.5">
+                                {{ $isAr ? 'أدخل اسم الصنف، حجمه أو وزنه أو سعته، سعره بالشيكل، وصورته.' : 'Enter product name, size/weight, NIS price, photo, and availability.' }}
+                            </p>
+                        </div>
+                        <button type="button" wire:click="closeItemModal"
+                                class="w-9 h-9 rounded-xl bg-sanad-surface border border-sanad-border text-sanad-slate font-black text-sm hover:bg-red-50 hover:text-red-600 transition">
+                            ✕
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">{{ $isAr ? 'اسم الصنف (عربي)' : 'Product Name (AR)' }}</label>
+                            <input type="text" wire:model="itemNameAr" placeholder="{{ $isAr ? 'مثال: كيس طحين / علبة فول / كيس رز' : 'Arabic name' }}"
+                                   class="w-full rounded-xl border border-sanad-border bg-sanad-surface px-3.5 py-2.5 text-xs font-semibold">
+                            @error('itemNameAr') <span class="text-xs text-red-600 font-bold">{{ $message }}</span> @enderror
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">{{ $isAr ? 'اسم الصنف (إنجليزي)' : 'Product Name (EN)' }}</label>
+                            <input type="text" wire:model="itemNameEn" dir="ltr" placeholder="e.g. Basmati Rice Bag"
+                                   class="w-full rounded-xl border border-sanad-border bg-sanad-surface px-3.5 py-2.5 text-xs font-semibold">
+                            @error('itemNameEn') <span class="text-xs text-red-600 font-bold">{{ $message }}</span> @enderror
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">{{ $isAr ? 'الحجم / الوزن / السعة (عربي)' : 'Size / Weight / Capacity (AR)' }}</label>
+                            <input type="text" wire:model="itemUnitSizeAr" placeholder="{{ $isAr ? 'مثال: 1 كجم، 25 كجم، 400 جم، 3 لتر' : 'e.g. 1 kg' }}"
+                                   class="w-full rounded-xl border border-sanad-border bg-sanad-surface px-3.5 py-2.5 text-xs font-semibold">
+                            @error('itemUnitSizeAr') <span class="text-xs text-red-600 font-bold">{{ $message }}</span> @enderror
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">{{ $isAr ? 'الحجم / الوزن / السعة (إنجليزي - اختياري)' : 'Size / Weight / Capacity (EN)' }}</label>
+                            <input type="text" wire:model="itemUnitSizeEn" dir="ltr" placeholder="e.g. 1 kg, 400g, 3L"
+                                   class="w-full rounded-xl border border-sanad-border bg-sanad-surface px-3.5 py-2.5 text-xs font-semibold">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">{{ $isAr ? 'التصنيف' : 'Category' }}</label>
+                            <select wire:model="itemCategoryId" class="w-full rounded-xl border border-sanad-border bg-sanad-surface px-3 py-2.5 text-xs font-bold">
+                                @foreach($categories as $cat)
+                                    <option value="{{ $cat->id }}">{{ $cat->localized('name') }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">{{ $isAr ? 'السعر (شيكل NIS ₪)' : 'Price (NIS ₪)' }}</label>
+                            <input type="number" step="0.5" wire:model="itemPriceNis" dir="ltr"
+                                   class="w-full rounded-xl border border-sanad-border bg-sanad-surface px-3.5 py-2.5 text-xs font-bold">
+                            @error('itemPriceNis') <span class="text-xs text-red-600 font-bold">{{ $message }}</span> @enderror
+                        </div>
+
+                        <!-- Product Image Upload + Preview -->
+                        <div class="sm:col-span-2 rounded-2xl bg-sanad-surface border border-sanad-border p-4 flex flex-wrap items-center gap-4">
+                            <div class="w-16 h-16 rounded-2xl overflow-hidden bg-white border border-sanad-border shrink-0 flex items-center justify-center">
+                                @if($itemImageUpload)
+                                    <img src="{{ $itemImageUpload->temporaryUrl() }}" alt="Preview" class="w-full h-full object-cover">
+                                @elseif($itemExistingImage)
+                                    <img src="{{ asset($itemExistingImage) }}" alt="Current" class="w-full h-full object-cover">
+                                @else
+                                    <span class="text-2xl">📦</span>
+                                @endif
+                            </div>
+                            <div class="flex-1 min-w-[200px]">
+                                <label class="block text-xs font-extrabold text-sanad-primary mb-1">
+                                    🖼 {{ $isAr ? 'صورة الصنف (JPG / PNG / WebP)' : 'Product Image (JPG / PNG / WebP)' }}
+                                </label>
+                                <input type="file" wire:model="itemImageUpload" accept="image/*"
+                                       class="block w-full text-xs text-slate-600 file:me-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-extrabold file:bg-sanad-primaryLight file:text-sanad-primary hover:file:bg-sanad-primary hover:file:text-white transition">
+                                @error('itemImageUpload') <span class="text-xs text-red-600 font-bold mt-1 block">{{ $message }}</span> @enderror
+                            </div>
+                        </div>
+
+                        <!-- Platform Availability Toggle -->
+                        <div class="sm:col-span-2">
+                            <label class="flex items-center gap-3 p-3.5 rounded-2xl border cursor-pointer transition {{ $itemIsActive ? 'bg-sanad-emeraldLight/70 border-sanad-emerald/40' : 'bg-red-50/70 border-red-200' }}">
+                                <input type="checkbox" wire:model.live="itemIsActive" class="w-4 h-4 rounded text-sanad-emerald focus:ring-sanad-emerald">
+                                <div>
+                                    <div class="text-xs font-extrabold {{ $itemIsActive ? 'text-sanad-emerald' : 'text-red-700' }}">
+                                        {{ $itemIsActive ? ($isAr ? 'متاح — يُعرض الصنف على المنصة' : 'Available — Visible on Platform') : ($isAr ? 'غير متاح — مخفي عن المنصة' : 'Unavailable — Hidden from Platform') }}
+                                    </div>
+                                    <div class="text-[11px] text-slate-500">
+                                        {{ $isAr ? 'عند إلغاء التفعيل يتم إخفاء الصنف تلقائياً من صفحات المنصة دون حذفه.' : 'Uncheck to hide this product from the storefront without deleting it.' }}
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-sanad-border">
+                        <button type="button" wire:click="closeItemModal" class="px-5 py-2.5 rounded-xl border border-sanad-border text-xs font-bold text-slate-600">
+                            {{ $isAr ? 'إلغاء' : 'Cancel' }}
+                        </button>
+                        <button type="button" wire:click="saveSingleItem" class="px-6 py-2.5 rounded-xl bg-sanad-gold text-white text-xs font-extrabold hover:bg-sanad-goldDark transition shadow-sm">
+                            ✓ {{ $editingItemId ? ($isAr ? 'حفظ التعديلات' : 'Save Changes') : ($isAr ? 'حفظ الصنف الجديد' : 'Create Product') }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        @endif
 
     {{-- ==================== DELIVERY PRICING TAB ==================== --}}
     @elseif($activeTab === 'pricing')
         <div class="bg-white rounded-2xl border border-sanad-border overflow-hidden">
             <div class="px-5 py-4 border-b border-sanad-border font-extrabold text-sanad-primary text-sm">
-                {{ $isAr ? 'تسعيرة التوصيل الهرمية للمحافظات الخمس (USD)' : 'Hierarchical Governorate Delivery Fees (USD)' }}
+                {{ $isAr ? 'تسعيرة التوصيل الهرمية للمحافظات الخمس (شيكل NIS ₪)' : 'Hierarchical Governorate Delivery Fees (NIS ₪)' }}
             </div>
             <div class="divide-y divide-sanad-border">
                 @foreach($governorates as $gov)

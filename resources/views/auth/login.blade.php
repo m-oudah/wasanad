@@ -5,8 +5,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <link rel="icon" type="image/png" href="{{ asset('images/logo-wasanad-icon.png') }}">
-    <title>{{ $isAr ? 'تسجيل الدخول — أهل وسند' : 'Sign In — Wa Sanad' }}</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-wasanad-icon.png') }}?v=3">
+    <title>{{ $isAr ? 'تسجيل الدخول — هديتي' : 'Sign In — Hadeyati' }}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,8 +45,8 @@
 
         <!-- Visual Brand Side (Full-Color Gaza Courier Hero Photo + Clean Scrim) -->
         <div class="hidden lg:flex lg:col-span-6 relative bg-[#083D37] text-white flex-col justify-between p-10 overflow-hidden">
-            <img src="{{ asset('images/hero-gifting.jpg') }}?v=4"
-                 alt="{{ $isAr ? 'عامل توصيل أهل وسند في غزة' : 'Wa Sanad Gaza Courier' }}"
+            <img src="{{ asset('images/hero-gifting.jpg') }}?v=7"
+                 alt="{{ $isAr ? 'عامل توصيل هديتي في غزة' : 'Hadeyati Gaza Courier' }}"
                  class="absolute inset-0 w-full h-full object-cover object-center pointer-events-none">
             <!-- Clean Top & Bottom Gradient Scrims so Both Photo & Text Shine -->
             <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#083D37]/80 via-[#083D37]/25 to-[#083D37]/90"></div>
@@ -139,19 +139,19 @@
                         {{ $isAr ? 'دخول سريع للحسابات التجريبية (اضغط للتعبئة):' : 'Quick fill demo accounts:' }}
                     </div>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px]">
-                        <button type="button" onclick="fillDemo('customer@wasanad.com')"
+                        <button type="button" onclick="fillDemo('customer@hadeyati.com')"
                                 class="py-1.5 px-2 rounded-lg bg-white border border-sanad-gold/50 font-bold text-sanad-goldDark hover:bg-sanad-gold hover:text-white transition">
                             {{ $isAr ? 'زبون / مشتري' : 'Customer' }}
                         </button>
-                        <button type="button" onclick="fillDemo('admin@wasanad.com')"
+                        <button type="button" onclick="fillDemo('admin@hadeyati.com')"
                                 class="py-1.5 px-2 rounded-lg bg-white border border-sanad-border font-bold text-sanad-primary hover:border-sanad-gold transition">
                             {{ $isAr ? 'مدير النظام' : 'Admin' }}
                         </button>
-                        <button type="button" onclick="fillDemo('org@wasanad.com')"
+                        <button type="button" onclick="fillDemo('org@hadeyati.com')"
                                 class="py-1.5 px-2 rounded-lg bg-white border border-sanad-border font-bold text-sanad-primary hover:border-sanad-gold transition">
                             {{ $isAr ? 'مؤسسة / مبادر' : 'Organization' }}
                         </button>
-                        <button type="button" onclick="fillDemo('distributor@wasanad.com')"
+                        <button type="button" onclick="fillDemo('distributor@hadeyati.com')"
                                 class="py-1.5 px-2 rounded-lg bg-white border border-sanad-border font-bold text-sanad-primary hover:border-sanad-gold transition">
                             {{ $isAr ? 'موزع ميداني' : 'Distributor' }}
                         </button>
@@ -161,7 +161,7 @@
 
             <!-- Minimal Copyright Footer -->
             <div class="text-center text-[11px] text-slate-400 font-semibold ltr-num">
-                &copy; {{ date('Y') }} Wa Sanad — wasanad.com
+                &copy; {{ date('Y') }} Hadeyati — Hadeyati.com
             </div>
         </div>
     </div>

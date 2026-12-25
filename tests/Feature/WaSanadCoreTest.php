@@ -98,7 +98,7 @@ class WaSanadCoreTest extends TestCase
     public function test_blind_otp_hides_hash_and_verifies_correctly(): void
     {
         $gov = Governorate::query()->where('code', 'gaza')->firstOrFail();
-        $distributor = User::query()->where('email', 'distributor@wasanad.com')->firstOrFail();
+        $distributor = User::query()->where('email', 'distributor@hadeyati.com')->firstOrFail();
 
         $order = Order::create([
             'order_number' => Order::generateOrderNumber(),
@@ -202,7 +202,7 @@ class WaSanadCoreTest extends TestCase
             ->call('nextStep')
             ->assertSet('currentStep', 4)
             // Step 4: Packaging
-            ->set('giftMessage', 'هدية كريمة من أهل وسند')
+            ->set('giftMessage', 'هدية كريمة من هديتي')
             ->set('hideSender', true)
             ->call('nextStep')
             ->assertSet('currentStep', 5)
@@ -259,10 +259,10 @@ class WaSanadCoreTest extends TestCase
 
     public function test_role_dashboards_render_dedicated_layout_and_enforce_isolation(): void
     {
-        $admin = User::query()->where('email', 'admin@wasanad.com')->firstOrFail();
-        $org = User::query()->where('email', 'org@wasanad.com')->firstOrFail();
-        $distributor = User::query()->where('email', 'distributor@wasanad.com')->firstOrFail();
-        $customer = User::query()->where('email', 'customer@wasanad.com')->firstOrFail();
+        $admin = User::query()->where('email', 'admin@hadeyati.com')->firstOrFail();
+        $org = User::query()->where('email', 'org@hadeyati.com')->firstOrFail();
+        $distributor = User::query()->where('email', 'distributor@hadeyati.com')->firstOrFail();
+        $customer = User::query()->where('email', 'customer@hadeyati.com')->firstOrFail();
 
         $this->get('/register')->assertOk()->assertSee('إنشاء حساب مشتري');
         $this->actingAs($customer)->get('/my-gifts')->assertOk()->assertSee('سجل مشترياتي وتتبع حالة التوصيل')->assertSee('WS-CUST-2001');
@@ -271,8 +271,8 @@ class WaSanadCoreTest extends TestCase
         $this->actingAs($customer)->get('/organization')->assertForbidden();
 
         $this->actingAs($admin)->get('/admin')->assertOk()->assertSee('لوحة مدير النظام')->assertSee('نظرة عامة');
-        $this->actingAs($admin)->get('/admin/baskets')->assertOk()->assertSee('إنشاء سلة جديدة من الأصناف المدخلة مسبقاً');
-        $this->actingAs($admin)->get('/admin/catalog')->assertOk()->assertSee('الأصناف والمخزون والعداد');
+        $this->actingAs($admin)->get('/admin/baskets')->assertOk()->assertSee('إدارة السلال')->assertSee('أضف سلة جديدة');
+        $this->actingAs($admin)->get('/admin/catalog')->assertOk()->assertSee('إدارة الأصناف')->assertSee('أضف صنف جديد')->assertDontSee('إدارة المخزون حسب المحافظة');
         $this->actingAs($admin)->get('/admin/pricing')->assertOk()->assertSee('تسعيرة المحافظات');
         $this->actingAs($org)->get('/organization')->assertOk()->assertSee('لوحة المؤسسة / المبادر');
         $this->actingAs($org)->get('/organization?tab=beneficiaries')->assertOk()->assertSee('جدول المستفيدين وبيانات الاستفادة السابقة');

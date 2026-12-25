@@ -1,9 +1,9 @@
 <?php
 
 return [
-    'brand_name' => 'Wa Sanad',
-    'brand_highlight' => 'Sanad',
-    'brand_en' => 'WA SANAD',
+    'brand_name' => 'Hadeyati',
+    'brand_highlight' => 'Hadeyati',
+    'brand_en' => 'HADEYATI',
     'tagline' => 'Dignified Gifting & Solidarity Across All 5 Gaza Strip Governorates',
     'hadith' => '“A person who gives charity so discreetly that their left hand does not know what their right hand has given.”',
     'nav_home' => 'Home',
@@ -11,7 +11,7 @@ return [
     'nav_org' => 'Organizations',
     'nav_distributor' => 'Distributor PWA',
     'nav_admin' => 'Admin Panel',
-    'nav_login' => 'Sign In',
+    'nav_login' => 'Login',
     'nav_logout' => 'Sign Out',
     'hero_badge' => 'Privacy-First Dignified Gifting',
     'hero_title' => 'Send a Dignified Gift to Gaza with Discreet Solidarity',
@@ -34,5 +34,5 @@ return [
     'snapshot_title' => 'Locked Price & FX Snapshots',
     'snapshot_desc' => 'Multi-currency checkout (USD, EUR, JOD, ILS) with immutable price snapshots and organization closure reports.',
     'search_placeholder' => 'Search baskets or items...',
-    'footer_note' => 'Wa Sanad (wasanad.com) — Dignified gifting, privacy first.',
+    'footer_note' => 'Hadeyati (Hadeyati.com) — Dignified gifting, privacy first.',
 ];

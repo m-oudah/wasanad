@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#0F6A5F">
-    <link rel="icon" type="image/png" href="{{ asset('images/logo-wasanad-icon.png') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-wasanad-icon.png') }}?v=3">
     <link rel="manifest" href="{{ asset('manifest.json') }}">
     <title>{{ $title ?? __('wasanad.brand_name') }} — {{ __('wasanad.brand_en') }}</title>
 
@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-    <!-- Tailwind CSS with Wa Sanad 60-30-10 Design Tokens & Motion -->
+    <!-- Tailwind CSS with Hadeyati 60-30-10 Design Tokens & Motion -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -393,20 +393,57 @@
     <!-- Footer with Subtle Gradient Top Border -->
     <footer class="bg-white border-t border-sanad-border mt-20 relative overflow-hidden">
         <div class="h-1 w-full bg-sanad-animated"></div>
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
-            <div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col md:flex-row items-center justify-between gap-6 text-sm text-slate-500">
+            <div class="text-center md:text-start">
                 <p class="font-extrabold text-base text-sanad-primary">
-                    {{ __('wasanad.brand_name') }} — <span class="ltr-num text-sanad-emerald">wasanad.com</span>
+                    {{ __('wasanad.brand_name') }} — <span class="ltr-num text-sanad-gold">Hadeyati.com</span>
                 </p>
                 <p class="text-xs mt-1.5 text-slate-500">{{ __('wasanad.footer_note') }}</p>
             </div>
-            <div class="flex flex-wrap items-center gap-3 text-xs">
-                <span class="px-3 py-1.5 rounded-full bg-sanad-goldLight text-sanad-slate font-bold border border-sanad-gold/50 shadow-sm">
-                    ✦ Privacy-First • Blind OTP
-                </span>
-                <span class="px-3 py-1.5 rounded-full bg-sanad-surface border border-sanad-border font-bold text-sanad-primary ltr-num">
-                    &copy; {{ date('Y') }} Wa Sanad
-                </span>
+
+            <!-- Social Media & WhatsApp Icons -->
+            <div class="flex items-center gap-2.5" aria-label="{{ app()->getLocale() === 'ar' ? 'روابط التواصل الاجتماعي وواتساب' : 'Social Media & WhatsApp' }}">
+                <!-- WhatsApp -->
+                <a href="https://wa.me/970599000001" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp"
+                   class="w-10 h-10 rounded-xl bg-[#EAF9F0] border border-[#25D366]/35 text-[#1DA851] hover:bg-[#25D366] hover:text-white hover:-translate-y-0.5 flex items-center justify-center transition duration-200 shadow-sm">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.94.55 3.75 1.51 5.29L2 22l4.86-1.48A9.96 9.96 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2zm5.82 14.12c-.25.7-1.45 1.34-2 1.42-.52.08-1.18.11-1.9-.12-.44-.14-1-.33-1.72-.64-3.03-1.31-5-4.38-5.15-4.58-.15-.2-1.23-1.64-1.23-3.12 0-1.49.78-2.22 1.05-2.52.28-.3.61-.38.81-.38h.58c.19 0 .44-.07.69.52.25.6.85 2.08.93 2.23.08.15.13.33.03.53-.1.2-.15.33-.3.5-.15.18-.32.4-.45.54-.15.15-.31.32-.13.62.18.3.79 1.3 1.69 2.11 1.16 1.04 2.15 1.36 2.45 1.51.3.15.48.13.66-.08.18-.2.75-.88.95-1.18.2-.3.4-.25.68-.15.28.1 1.75.83 2.05.98.3.15.5.22.58.35.08.13.08.73-.17 1.43z"/>
+                    </svg>
+                </a>
+
+                <!-- Facebook -->
+                <a href="https://facebook.com/wasanad" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook"
+                   class="w-10 h-10 rounded-xl bg-sanad-surface border border-sanad-border text-sanad-primary hover:bg-sanad-primary hover:text-white hover:border-sanad-primary hover:-translate-y-0.5 flex items-center justify-center transition duration-200 shadow-sm">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.6c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v2.4H7.5v3.2h2.7V22h3.3z"/>
+                    </svg>
+                </a>
+
+                <!-- Instagram -->
+                <a href="https://instagram.com/wasanad" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram"
+                   class="w-10 h-10 rounded-xl bg-sanad-surface border border-sanad-border text-sanad-primary hover:bg-sanad-gold hover:text-white hover:border-sanad-gold hover:-translate-y-0.5 flex items-center justify-center transition duration-200 shadow-sm">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+                        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+                    </svg>
+                </a>
+
+                <!-- X (Twitter) -->
+                <a href="https://x.com/wasanad" target="_blank" rel="noopener noreferrer" aria-label="X" title="X"
+                   class="w-10 h-10 rounded-xl bg-sanad-surface border border-sanad-border text-sanad-primary hover:bg-sanad-slate hover:text-white hover:border-sanad-slate hover:-translate-y-0.5 flex items-center justify-center transition duration-200 shadow-sm">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                    </svg>
+                </a>
+
+                <!-- YouTube -->
+                <a href="https://youtube.com/@wasanad" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube"
+                   class="w-10 h-10 rounded-xl bg-sanad-surface border border-sanad-border text-sanad-primary hover:bg-red-600 hover:text-white hover:border-red-600 hover:-translate-y-0.5 flex items-center justify-center transition duration-200 shadow-sm">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/>
+                    </svg>
+                </a>
             </div>
         </div>
     </footer>

@@ -17,6 +17,8 @@ class Item extends Model
         'type',
         'name_ar',
         'name_en',
+        'unit_size_ar',
+        'unit_size_en',
         'short_desc_ar',
         'short_desc_en',
         'description_ar',

@@ -5,8 +5,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <link rel="icon" type="image/png" href="{{ asset('images/logo-wasanad-icon.png') }}">
-    <title>{{ $isAr ? 'إنشاء حساب لحفظ مشترياتك — أهل وسند' : 'Create Buyer Account — Wa Sanad' }}</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-wasanad-icon.png') }}?v=3">
+    <title>{{ $isAr ? 'إنشاء حساب لحفظ مشترياتك — هديتي' : 'Create Buyer Account — Hadeyati' }}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -137,7 +137,7 @@
             </div>
 
             <div class="text-center text-[11px] text-slate-400 font-semibold ltr-num">
-                &copy; {{ date('Y') }} Wa Sanad
+                &copy; {{ date('Y') }} Hadeyati
             </div>
         </div>
     </div>
