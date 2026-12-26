@@ -9,7 +9,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $isAr ? 'وصل فاتورة إهداء — ' : 'Gift Invoice Receipt — ' }}{{ $order->order_number }}</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    @if(file_exists(public_path('vendor/fonts/cairo.css')))
+        <link rel="stylesheet" href="{{ asset('vendor/fonts/cairo.css') }}">
+    @else
+        <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    @endif
     <style>
         body { font-family: 'Cairo', sans-serif; background: #F8FAFC; color: #1E293B; margin: 0; padding: 24px; }
         .invoice-box { max-width: 820px; margin: 0 auto; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 20px; overflow: hidden; box-shadow: 0 12px 32px rgba(15,106,95,0.08); }
@@ -55,7 +59,7 @@
                     <img src="{{ asset('images/logo-wasanad-icon.png') }}?v=3" alt="هديتي" style="width:100%; height:100%; object-fit:contain;">
                 </div>
                 <div>
-                    <div class="brand">{{ $isAr ? 'أهل ' : 'Wa ' }}<span>{{ $isAr ? 'وسند' : 'Sanad' }}</span></div>
+                    <div class="brand">{{ $isAr ? 'منصة هديتي' : 'Hadeyati' }}<span>.</span></div>
                     <div style="font-size:12px; opacity:0.85;">Hadeyati.com — {{ $isAr ? 'وصل فاتورة إهداء كريم وتفاصيل الشراء' : 'Dignified Gift Invoice & Purchase Receipt' }}</div>
                 </div>
             </div>

@@ -226,7 +226,7 @@ class WaSanadCoreTest extends TestCase
         $signedDownload = \Illuminate\Support\Facades\URL::signedRoute('orders.invoice.download', ['orderNumber' => $order->order_number]);
 
         $this->get($signedView)->assertOk()->assertSee($order->order_number)->assertSee('عائلة أبو سليم');
-        $this->get($signedDownload)->assertOk()->assertHeader('content-disposition', 'attachment; filename="wasanad-invoice-' . $order->order_number . '.html"');
+        $this->get($signedDownload)->assertOk()->assertHeader('content-disposition', 'attachment; filename="hadeyati-invoice-' . $order->order_number . '.html"');
     }
 
     public function test_contact_page_saves_ticket_and_ai_chatbot_responds(): void

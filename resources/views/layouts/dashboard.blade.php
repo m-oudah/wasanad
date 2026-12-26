@@ -9,11 +9,17 @@
     <link rel="manifest" href="{{ asset('manifest.json') }}">
     <title>{{ $title ?? (app()->getLocale() === 'ar' ? 'لوحة التحكم — هديتي' : 'Dashboard — Hadeyati') }}</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    @if(file_exists(public_path('vendor/fonts/cairo.css')))
+        <link rel="stylesheet" href="{{ asset('vendor/fonts/cairo.css') }}">
+    @else
+        <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    @endif
 
-    <script src="https://cdn.tailwindcss.com"></script>
+    @if(file_exists(public_path('vendor/tailwindcss.min.js')))
+        <script src="{{ asset('vendor/tailwindcss.min.js') }}"></script>
+    @else
+        <script src="https://cdn.tailwindcss.com"></script>
+    @endif
     <script>
         tailwind.config = {
             theme: {
@@ -94,6 +100,7 @@
                             ['section' => 'orders',        'icon' => '✓', 'label' => $isAr ? 'الطلبات والاستثناءات' : 'Orders & Exceptions'],
                             ['section' => 'sms-settings',  'icon' => '⚙', 'label' => $isAr ? 'قوالب SMS والإعدادات' : 'SMS & Settings'],
                             ['section' => 'contacts',      'icon' => '✉', 'label' => $isAr ? 'رسائل التواصل' : 'Contact Messages'],
+                            ['section' => 'backups',       'icon' => '🗄', 'label' => $isAr ? 'النسخ الاحتياطي' : 'Database Backups'],
                         ];
                     @endphp
                     @foreach($adminLinks as $link)

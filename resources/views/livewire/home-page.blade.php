@@ -394,27 +394,27 @@
                     [
                         'id' => 'gulf',
                         'code' => 'MENA',
-                        'label' => $isAr ? 'الخليج والعالم العربي' : 'Gulf & Arab World',
-                        'gift' => $isAr ? 'سلة كرامة عائلية' : 'Al-Karama Family Basket',
-                        'families' => $isAr ? '3 أسر' : '3 Families',
+                        'label' => $isAr ? 'إهداء للأهل والأقارب' : 'Gift Family & Loved Ones',
+                        'gift' => $isAr ? 'أرسل سلة غذائية أو أصنافاً أساسية مباشرةً لبيت عائلتك وأحبابك في غزة.' : 'Send a food basket or essential staples directly to your family and loved ones in Gaza.',
+                        'families' => $isAr ? 'توصيل مباشر' : 'Direct Delivery',
                         'x' => 45,
                         'y' => 78,
                     ],
                     [
                         'id' => 'europe',
                         'code' => 'EU',
-                        'label' => $isAr ? 'أوروبا' : 'Europe',
-                        'gift' => $isAr ? 'إهداء خفي (Blind Pool)' : 'Discreet Blind Pool Gift',
-                        'families' => $isAr ? '5 أسر' : '5 Families',
+                        'label' => $isAr ? 'إهداء خفي لأسرة موثقة' : 'Discreet Gift to a Verified Family',
+                        'gift' => $isAr ? 'لا تعرف عائلة معينة؟ نُوصل هديتك لأسرة مستحقة بسرّية تامة وحفظ للكرامة.' : 'Don’t know a specific family? We deliver your gift to a verified family in complete privacy.',
+                        'families' => $isAr ? 'خصوصية تامة' : 'Full Privacy',
                         'x' => 52,
                         'y' => 210,
                     ],
                     [
                         'id' => 'americas',
                         'code' => 'US',
-                        'label' => $isAr ? 'الأمريكتان' : 'The Americas',
-                        'gift' => $isAr ? 'طرد دفء وتغذية' : 'Warmth & Care Package',
-                        'families' => $isAr ? '2 أسرة' : '2 Families',
+                        'label' => $isAr ? 'حملات المؤسسات والمبادرات' : 'Organization & Initiative Campaigns',
+                        'gift' => $isAr ? 'إدارة كشوف المستفيدين والتوزيع عبر متاجرنا المعتمدة وتقارير إغلاق دقيقة.' : 'Manage beneficiary lists, local partner store distribution, and auditable closure reports.',
+                        'families' => $isAr ? 'توثيق معتمد' : 'Verified Proof',
                         'x' => 48,
                         'y' => 332,
                     ],
@@ -558,69 +558,98 @@
                                         :r="hoveredNode === 'palestine' ? 12 : 7"
                                         fill="#EA7226" stroke="#FFFFFF" stroke-width="2.2"
                                         style="transition: r 200ms ease;"/>
-                                <rect x="525" y="152" width="120" height="26" rx="13" fill="#093832" stroke="#EA7226" stroke-width="1.6"/>
-                                <text x="585" y="169" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800">
+                                <rect x="448" y="176" width="118" height="24" rx="12" fill="#093832" stroke="#EA7226" stroke-width="1.6"/>
+                                <text x="507" y="192" text-anchor="middle" fill="#FFFFFF" font-size="12.5" font-weight="800">
                                     {{ $isAr ? 'فلسطين • غزة' : 'Palestine • Gaza' }}
                                 </text>
                             </g>
 
-                            {{-- Animated Gifting Arcs & Full-Name Interactive Nodes (No Abbreviations) --}}
+                            {{-- Animated Gifting Arcs & Full-Name Interactive Nodes (7 Countries) --}}
                             @php
                                 $mapNodes = [
                                     [
-                                        'id' => 'americas',
-                                        'region' => 'americas',
-                                        'name' => $isAr ? 'الولايات المتحدة' : 'United States',
-                                        'cx' => 198,
-                                        'cy' => 164,
-                                        'arc' => 'M 206 160 Q 395 62 578 192',
-                                        'labelY' => 194,
-                                        'pillW' => 152,
-                                        'hoverPillW' => 198,
-                                    ],
-                                    [
-                                        'id' => 'europe',
+                                        'id' => 'belgium',
                                         'region' => 'europe',
-                                        'name' => $isAr ? 'أوروبا' : 'Europe',
-                                        'cx' => 506,
-                                        'cy' => 114,
-                                        'arc' => 'M 512 118 Q 554 134 580 188',
-                                        'labelY' => 88,
-                                        'pillW' => 86,
-                                        'hoverPillW' => 136,
+                                        'name' => $isAr ? 'بلجيكا' : 'Belgium',
+                                        'cx' => 486,
+                                        'cy' => 118,
+                                        'arc' => 'M 492 122 Q 536 146 579 190',
+                                        'labelX' => 424,
+                                        'labelY' => 116,
+                                        'pillW' => 84,
+                                        'hoverPillW' => 132,
                                     ],
                                     [
-                                        'id' => 'gulf',
+                                        'id' => 'germany',
+                                        'region' => 'europe',
+                                        'name' => $isAr ? 'ألمانيا' : 'Germany',
+                                        'cx' => 528,
+                                        'cy' => 112,
+                                        'arc' => 'M 533 117 Q 564 142 582 189',
+                                        'labelX' => 532,
+                                        'labelY' => 82,
+                                        'pillW' => 84,
+                                        'hoverPillW' => 132,
+                                    ],
+                                    [
+                                        'id' => 'turkey',
                                         'region' => 'gulf',
-                                        'name' => $isAr ? 'الخليج العربي' : 'Arab Gulf',
-                                        'cx' => 648,
-                                        'cy' => 246,
-                                        'arc' => 'M 640 240 Q 620 208 593 199',
-                                        'labelY' => 278,
-                                        'pillW' => 126,
-                                        'hoverPillW' => 176,
+                                        'name' => $isAr ? 'تركيا' : 'Turkey',
+                                        'cx' => 598,
+                                        'cy' => 156,
+                                        'arc' => 'M 596 163 Q 594 176 588 189',
+                                        'labelX' => 654,
+                                        'labelY' => 146,
+                                        'pillW' => 78,
+                                        'hoverPillW' => 126,
                                     ],
                                     [
-                                        'id' => 'asia',
-                                        'region' => 'asia',
-                                        'name' => $isAr ? 'آسيا' : 'Asia',
-                                        'cx' => 800,
-                                        'cy' => 206,
-                                        'arc' => 'M 792 204 Q 695 148 594 193',
-                                        'labelY' => 236,
-                                        'pillW' => 76,
-                                        'hoverPillW' => 124,
+                                        'id' => 'egypt',
+                                        'region' => 'gulf',
+                                        'name' => $isAr ? 'مصر' : 'Egypt',
+                                        'cx' => 558,
+                                        'cy' => 222,
+                                        'arc' => 'M 564 216 Q 572 206 580 201',
+                                        'labelX' => 502,
+                                        'labelY' => 244,
+                                        'pillW' => 74,
+                                        'hoverPillW' => 120,
                                     ],
                                     [
-                                        'id' => 'australia',
-                                        'region' => 'australia',
-                                        'name' => $isAr ? 'أستراليا' : 'Australia',
-                                        'cx' => 844,
-                                        'cy' => 362,
-                                        'arc' => 'M 836 356 Q 732 292 592 204',
-                                        'labelY' => 394,
-                                        'pillW' => 96,
-                                        'hoverPillW' => 148,
+                                        'id' => 'saudi',
+                                        'region' => 'gulf',
+                                        'name' => $isAr ? 'السعودية' : 'Saudi Arabia',
+                                        'cx' => 634,
+                                        'cy' => 236,
+                                        'arc' => 'M 628 231 Q 612 212 592 200',
+                                        'labelX' => 692,
+                                        'labelY' => 256,
+                                        'pillW' => 98,
+                                        'hoverPillW' => 156,
+                                    ],
+                                    [
+                                        'id' => 'malaysia',
+                                        'region' => 'americas',
+                                        'name' => $isAr ? 'ماليزيا' : 'Malaysia',
+                                        'cx' => 788,
+                                        'cy' => 266,
+                                        'arc' => 'M 781 262 Q 695 206 593 196',
+                                        'labelX' => 848,
+                                        'labelY' => 246,
+                                        'pillW' => 88,
+                                        'hoverPillW' => 140,
+                                    ],
+                                    [
+                                        'id' => 'indonesia',
+                                        'region' => 'americas',
+                                        'name' => $isAr ? 'أندونيسيا' : 'Indonesia',
+                                        'cx' => 816,
+                                        'cy' => 298,
+                                        'arc' => 'M 809 294 Q 710 242 593 201',
+                                        'labelX' => 826,
+                                        'labelY' => 332,
+                                        'pillW' => 98,
+                                        'hoverPillW' => 154,
                                     ],
                                 ];
                             @endphp
@@ -630,10 +659,10 @@
                                 <path d="{{ $node['arc'] }}"
                                       fill="none"
                                       stroke="#EA7226"
-                                      :stroke-width="hoveredNode === '{{ $node['id'] }}' ? 3.8 : 2.4"
+                                      :stroke-width="hoveredNode === '{{ $node['id'] }}' ? 3.8 : 2.3"
                                       marker-end="url(#wasanadArrow)"
                                       class="wasanad-arc-dash"
-                                      :opacity="(hoveredNode === '{{ $node['id'] }}' || activeRegion === '{{ $node['region'] }}') ? '1' : '0.45'"
+                                      :opacity="(hoveredNode === '{{ $node['id'] }}' || activeRegion === '{{ $node['region'] }}') ? '1' : '0.48'"
                                       style="transition: opacity 200ms ease, stroke-width 200ms ease;"/>
                             @endforeach
 
@@ -645,32 +674,32 @@
                                    @click="activeRegion = '{{ $node['region'] }}'">
                                     {{-- Hover Halo --}}
                                     <circle cx="{{ $node['cx'] }}" cy="{{ $node['cy'] }}"
-                                            :r="hoveredNode === '{{ $node['id'] }}' ? 24 : 0"
+                                            :r="hoveredNode === '{{ $node['id'] }}' ? 22 : 0"
                                             fill="#EA7226" fill-opacity="0.28"
                                             style="transition: r 220ms ease;"/>
                                     {{-- Main Interactive Dot (Enlarges on Hover) --}}
                                     <circle cx="{{ $node['cx'] }}" cy="{{ $node['cy'] }}"
-                                            :r="hoveredNode === '{{ $node['id'] }}' ? 15 : 8.5"
+                                            :r="hoveredNode === '{{ $node['id'] }}' ? 14 : 7.5"
                                             fill="#EA7226"
                                             stroke="#FFFFFF"
                                             :stroke-width="hoveredNode === '{{ $node['id'] }}' ? 3 : 2"
                                             style="transition: r 200ms ease, stroke-width 200ms ease;"/>
                                     {{-- Default Country Name Label (Hidden when Enlarged Hover Pill Shows) --}}
                                     <g x-show="hoveredNode !== '{{ $node['id'] }}'">
-                                        <rect x="{{ $node['cx'] - ($node['pillW'] / 2) }}"
-                                              y="{{ $node['labelY'] - 15 }}"
+                                        <rect x="{{ $node['labelX'] - ($node['pillW'] / 2) }}"
+                                              y="{{ $node['labelY'] - 13 }}"
                                               width="{{ $node['pillW'] }}"
-                                              height="24"
-                                              rx="12"
+                                              height="22"
+                                              rx="11"
                                               fill="#093832"
                                               fill-opacity="0.92"
                                               stroke="#EA7226"
                                               stroke-opacity="0.6"
                                               stroke-width="1.2"/>
-                                        <text x="{{ $node['cx'] }}" y="{{ $node['labelY'] + 2 }}"
+                                        <text x="{{ $node['labelX'] }}" y="{{ $node['labelY'] + 2 }}"
                                               text-anchor="middle"
                                               fill="#FFFFFF"
-                                              font-size="13.5"
+                                              font-size="13"
                                               font-weight="800">{{ $node['name'] }}</text>
                                     </g>
                                 </g>
@@ -681,15 +710,15 @@
                                 <g x-show="hoveredNode === '{{ $node['id'] }}'"
                                    style="display: none;"
                                    class="pointer-events-none">
-                                    <rect x="{{ $node['cx'] - ($node['hoverPillW'] / 2) }}"
-                                          y="{{ $node['labelY'] - 22 }}"
+                                    <rect x="{{ $node['labelX'] - ($node['hoverPillW'] / 2) }}"
+                                          y="{{ $node['labelY'] - 21 }}"
                                           width="{{ $node['hoverPillW'] }}"
                                           height="40"
                                           rx="20"
                                           fill="#07342F"
                                           stroke="#EA7226"
                                           stroke-width="2.6"/>
-                                    <text x="{{ $node['cx'] }}" y="{{ $node['labelY'] + 5 }}"
+                                    <text x="{{ $node['labelX'] }}" y="{{ $node['labelY'] + 6 }}"
                                           text-anchor="middle"
                                           fill="#FFFFFF"
                                           font-size="22"
@@ -701,8 +730,8 @@
                             <g x-show="hoveredNode === 'palestine'"
                                style="display: none;"
                                class="pointer-events-none">
-                                <rect x="490" y="138" width="190" height="40" rx="20" fill="#07342F" stroke="#EA7226" stroke-width="2.6"/>
-                                <text x="585" y="165" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="900">
+                                <rect x="412" y="166" width="190" height="40" rx="20" fill="#07342F" stroke="#EA7226" stroke-width="2.6"/>
+                                <text x="507" y="193" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="900">
                                     {{ $isAr ? 'فلسطين • غزة' : 'Palestine • Gaza' }}
                                 </text>
                             </g>

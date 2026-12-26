@@ -9,13 +9,21 @@
     <link rel="manifest" href="{{ asset('manifest.json') }}">
     <title>{{ $title ?? __('wasanad.brand_name') }} — {{ __('wasanad.brand_en') }}</title>
 
-    <!-- Primary Font: Cairo (Full Weight Range 300-900) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Primary Font: Cairo (Local Offline Copy with Automatic Fallback) -->
+    @if(file_exists(public_path('vendor/fonts/cairo.css')))
+        <link rel="stylesheet" href="{{ asset('vendor/fonts/cairo.css') }}">
+    @else
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    @endif
 
-    <!-- Tailwind CSS with Hadeyati 60-30-10 Design Tokens & Motion -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tailwind CSS (Local Offline Copy with Automatic Fallback) -->
+    @if(file_exists(public_path('vendor/tailwindcss.min.js')))
+        <script src="{{ asset('vendor/tailwindcss.min.js') }}"></script>
+    @else
+        <script src="https://cdn.tailwindcss.com"></script>
+    @endif
     <script>
         tailwind.config = {
             theme: {

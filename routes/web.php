@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminBackupController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CustomerDashboardController;
 use App\Http\Controllers\InvoiceController;
@@ -65,7 +66,10 @@ Route::middleware(['auth', 'role:distributor,admin'])->group(function () {
 // Admin Control Panel (Dedicated Section Pages)
 Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin', AdminDashboard::class)->name('admin.dashboard');
+    Route::get('/admin/backups/{filename}/download', [AdminBackupController::class, 'download'])
+        ->where('filename', '[A-Za-z0-9_\-\.]+')
+        ->name('admin.backups.download');
     Route::get('/admin/{section}', AdminDashboard::class)
-        ->where('section', 'overview|catalog|baskets|pricing|beneficiaries|orders|sms-settings|contacts')
+        ->where('section', 'overview|catalog|baskets|pricing|beneficiaries|orders|sms-settings|contacts|backups')
         ->name('admin.section');
 });

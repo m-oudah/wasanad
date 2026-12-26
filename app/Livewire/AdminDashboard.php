@@ -17,6 +17,7 @@ use App\Models\SmsTemplate;
 use App\Models\User;
 use App\Services\BlindOtpService;
 use App\Services\CurrencyService;
+use App\Services\DatabaseBackupService;
 use App\Services\OrdersCounterService;
 use App\Services\SmsService;
 use Illuminate\Support\Facades\File;
@@ -29,9 +30,10 @@ use Livewire\WithFileUploads;
 class AdminDashboard extends Component
 {
     use WithFileUploads;
-    public string $activeTab = 'overview'; // overview | baskets | catalog | pricing | beneficiaries | orders | sms-settings | contacts
+    public string $activeTab = 'overview'; // overview | baskets | catalog | pricing | beneficiaries | orders | sms-settings | contacts | backups
     public bool $showCounterGlobally = true;
     public ?string $notice = null;
+    public string $backupNote = '';
 
     // Basket Management Filters & Popup Modal
     public bool $showBasketModal = false;
@@ -76,9 +78,10 @@ class AdminDashboard extends Component
     public int $benFamilySize = 5;
     public int $benCooldownDays = 14;
 
-    // Order Assignment & Exception Reason
+    // Order Assignment, Details Modal & Exception Reason
     public array $orderDistributor = [];
     public array $exceptionReasons = [];
+    public ?int $viewingOrderId = null;
 
     // SMS Template Edit
     public array $smsBodiesAr = [];
@@ -92,7 +95,7 @@ class AdminDashboard extends Component
 
     public function mount(string $section = 'overview'): void
     {
-        $allowed = ['overview', 'baskets', 'catalog', 'pricing', 'beneficiaries', 'orders', 'sms-settings', 'contacts'];
+        $allowed = ['overview', 'baskets', 'catalog', 'pricing', 'beneficiaries', 'orders', 'sms-settings', 'contacts', 'backups'];
         $this->activeTab = in_array($section, $allowed, true) ? $section : 'overview';
 
         $this->showCounterGlobally = (bool) Setting::getValue('show_orders_counter_globally', true);
@@ -551,6 +554,16 @@ class AdminDashboard extends Component
         $ben->update(['is_active' => !$ben->is_active]);
     }
 
+    public function viewOrderDetails(int $orderId): void
+    {
+        $this->viewingOrderId = $orderId;
+    }
+
+    public function closeOrderDetails(): void
+    {
+        $this->viewingOrderId = null;
+    }
+
     public function assignDistributor(int $orderId): void
     {
         $distId = $this->orderDistributor[$orderId] ?? null;
@@ -608,6 +621,35 @@ class AdminDashboard extends Component
         $this->notice = app()->getLocale() === 'ar' ? 'تم إغلاق التذكرة بنجاح.' : 'Ticket marked as resolved.';
     }
 
+    public function createDatabaseBackup(DatabaseBackupService $backupService): void
+    {
+        $meta = $backupService->createBackup($this->backupNote ?: null, auth()->user()?->name);
+        $this->backupNote = '';
+        $this->notice = app()->getLocale() === 'ar'
+            ? "تم إنشاء وحفظ النسخة الاحتياطية ({$meta['filename']} — {$meta['size_human']}) بنجاح داخل سجل الموقع."
+            : "Database backup ({$meta['filename']} — {$meta['size_human']}) created and saved.";
+    }
+
+    public function createAndDownloadBackup(DatabaseBackupService $backupService)
+    {
+        $meta = $backupService->createBackup($this->backupNote ?: null, auth()->user()?->name);
+        $this->backupNote = '';
+        $this->notice = app()->getLocale() === 'ar'
+            ? "تم إنشاء النسخة الاحتياطية ({$meta['filename']}) وجارٍ تحميلها على جهازك."
+            : "Backup ({$meta['filename']}) created and downloading.";
+
+        return redirect()->route('admin.backups.download', ['filename' => $meta['filename']]);
+    }
+
+    public function deleteDatabaseBackup(string $filename, DatabaseBackupService $backupService): void
+    {
+        if ($backupService->deleteBackup($filename)) {
+            $this->notice = app()->getLocale() === 'ar'
+                ? "تم حذف النسخة الاحتياطية ({$filename}) من سجل الموقع."
+                : "Deleted backup ({$filename}).";
+        }
+    }
+
     public function render()
     {
         $nisRate = $this->nisRate();
@@ -660,6 +702,12 @@ class AdminDashboard extends Component
             });
         }
 
+        $viewingOrder = $this->viewingOrderId
+            ? Order::query()
+                ->with(['governorate', 'city', 'pickupPoint', 'distributor', 'donor', 'beneficiary.governorate', 'batch', 'items', 'packaging', 'verification'])
+                ->find($this->viewingOrderId)
+            : null;
+
         return view('livewire.admin-dashboard', [
             'nisRate' => $nisRate,
             'categories' => Category::query()->orderBy('sort_order')->get(),
@@ -668,10 +716,12 @@ class AdminDashboard extends Component
             'presetItems' => Item::query()->where('is_active', true)->orderBy('sort_order')->get(),
             'governorates' => Governorate::query()->with('cities')->orderBy('sort_order')->get(),
             'beneficiaries' => BeneficiaryPool::query()->with('governorate')->latest()->take(25)->get(),
-            'recentOrders' => Order::query()->with(['governorate', 'distributor', 'verification'])->latest()->take(20)->get(),
+            'recentOrders' => Order::query()->with(['governorate', 'distributor', 'verification', 'items'])->latest()->take(30)->get(),
+            'viewingOrder' => $viewingOrder,
             'distributors' => User::query()->where('role', User::ROLE_DISTRIBUTOR)->get(),
             'smsTemplates' => SmsTemplate::all(),
             'contactMessages' => ContactMessage::query()->latest()->take(20)->get(),
+            'backupsList' => $this->activeTab === 'backups' ? app(DatabaseBackupService::class)->listBackups() : [],
             'kpis' => [
                 'paid_orders' => Order::query()->where('payment_status', 'paid')->count(),
                 'revenue_nis' => round($revenueUsd * $nisRate, 2),

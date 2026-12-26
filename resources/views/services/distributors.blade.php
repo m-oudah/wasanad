@@ -114,8 +114,8 @@
 
             <div class="lg:col-span-6 order-1 lg:order-2">
                 <div class="rounded-3xl overflow-hidden border border-sanad-border shadow-lg aspect-[4/3] relative group">
-                    <img src="{{ asset('images/store-distributor-prep.jpg') }}?v=2"
-                         alt="{{ $isAr ? 'صاحب متجر يجهز السلال الغذائية والأصناف الأساسية ويرتبها لتسليمها عبر منصة هديتي' : 'Store owner preparing and checking gift-wrapped food baskets on a tablet at the store counter' }}"
+                    <img src="{{ asset('images/store-distributor-prep.jpg') }}?v=3"
+                         alt="{{ $isAr ? 'صاحب سوبرماركت في غزة يجلس أمام جهاز POS وتظهر أمامه لوحة تحكم منصة هديتي' : 'Supermarket owner in Gaza seated at a POS terminal displaying the Hadeyati store dashboard' }}"
                          class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
                     <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 via-black/20 to-transparent p-4">
                         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sanad-primary/90 text-white text-[11px] font-extrabold">

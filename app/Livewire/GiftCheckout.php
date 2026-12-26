@@ -362,17 +362,25 @@ class GiftCheckout extends Component
         ];
 
         if ($this->fulfillmentMode === 'specific_recipient') {
+            $this->recipientPhone = substr(preg_replace('/\D+/', '', $this->recipientPhone), 0, 10);
             $rules['recipientName'] = 'required|string|max:120';
-            $rules['recipientPhone'] = 'required|string|max:32';
+            $rules['recipientPhone'] = 'required|digits:10';
         }
 
-        $this->validate($rules);
+        $this->validate($rules, [
+            'recipientPhone.required' => app()->getLocale() === 'ar'
+                ? 'يرجى إدخال رقم جوال المستفيد.'
+                : 'Please enter the recipient mobile number.',
+            'recipientPhone.digits' => app()->getLocale() === 'ar'
+                ? 'رقم الجوال يجب أن يتكون من أرقام فقط وبحد أقصى 10 أرقام (مثل 0599123456).'
+                : 'Mobile number must contain digits only and be exactly 10 digits (e.g. 0599123456).',
+        ]);
 
         if ($this->fulfillmentMode === 'specific_recipient') {
             if (!SmsService::normalizePalestinianPhone($this->recipientPhone)) {
                 $this->addError('recipientPhone', app()->getLocale() === 'ar'
-                    ? 'يرجى إدخال رقم جوال فلسطيني صحيح (مثل 0599123456 أو +970599123456).'
-                    : 'Please enter a valid Palestinian mobile number (e.g. 0599123456 or +970599123456).');
+                    ? 'يرجى إدخال رقم جوال فلسطيني صحيح مكون من 10 أرقام (مثل 0599123456 أو 0569123456).'
+                    : 'Please enter a valid 10-digit Palestinian mobile number (e.g. 0599123456).');
             }
         }
     }

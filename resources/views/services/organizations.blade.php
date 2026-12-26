@@ -37,8 +37,8 @@
         <section class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div class="lg:col-span-6 relative">
                 <div class="rounded-3xl overflow-hidden border border-sanad-border shadow-xl shadow-sanad-primary/10 bg-sanad-primaryDark aspect-[4/3] relative group">
-                    <img src="{{ asset('images/org-distributing-parcels.jpg') }}?v=2"
-                         alt="{{ $isAr ? 'فريق مؤسسة يعمل على توزيع الطرود والسلال المغلفة بكرامة على الأسر' : 'Organization team respectfully distributing gift-wrapped food parcels to families' }}"
+                    <img src="{{ asset('images/org-distributing-parcels.jpg') }}?v=4"
+                         alt="{{ $isAr ? 'منسق مؤسسة في غزة يسلم كرتونة تموينية كبيرة لمستلم من غزة بكرامة' : 'Organization coordinator in Gaza handing a large food carton to a recipient in dignity' }}"
                          class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
                     <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent p-5">
                         <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-sanad-gold text-white text-xs font-extrabold shadow-sm">
@@ -114,8 +114,8 @@
 
             <div class="lg:col-span-6 order-1 lg:order-2">
                 <div class="rounded-3xl overflow-hidden border border-sanad-border shadow-lg aspect-[4/3] relative group">
-                    <img src="{{ asset('images/org-packing-parcels.jpg') }}"
-                         alt="{{ $isAr ? 'متطوعو المؤسسة يجهزون ويرتبون السلال والطرود الغذائية في المستودع' : 'Organization volunteers packing and organizing gift-wrapped food parcels' }}"
+                    <img src="{{ asset('images/org-packing-parcels.jpg') }}?v=4"
+                         alt="{{ $isAr ? 'منسقة مؤسسة في غزة تتحقق من بيانات مستفيد على اللابتوب وسط أكياس السلال الغذائية' : 'Organization coordinator in Gaza verifying beneficiary details on a laptop surrounded by food basket bags' }}"
                          class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
                     <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 via-black/20 to-transparent p-4">
                         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sanad-primary/90 text-white text-[11px] font-extrabold">

@@ -481,8 +481,15 @@
                                         @error('recipientName') <span class="text-xs text-red-600 font-semibold mt-1 block">{{ $message }}</span> @enderror
                                     </div>
                                     <div>
-                                        <label class="block text-xs font-bold text-slate-600 mb-1.5">{{ app()->getLocale() === 'ar' ? 'رقم الجوال الفلسطيني (لإرسال Blind OTP)' : 'Palestinian Mobile (for Blind OTP)' }}</label>
-                                        <input type="text" wire:model="recipientPhone" dir="ltr" placeholder="0599123456"
+                                        <label class="block text-xs font-bold text-slate-600 mb-1.5">{{ app()->getLocale() === 'ar' ? 'رقم الجوال الفلسطيني (10 أرقام فقط)' : 'Palestinian Mobile (10 digits only)' }}</label>
+                                        <input type="tel"
+                                               wire:model="recipientPhone"
+                                               dir="ltr"
+                                               inputmode="numeric"
+                                               maxlength="10"
+                                               pattern="[0-9]{10}"
+                                               placeholder="0599123456"
+                                               oninput="this.value = this.value.replace(/\D/g, '').slice(0, 10)"
                                                class="w-full rounded-xl border border-sanad-border bg-sanad-surface px-4 py-3 text-sm font-bold focus:outline-none focus:border-sanad-primary focus:ring-2 focus:ring-sanad-primary/15">
                                         @error('recipientPhone') <span class="text-xs text-red-600 font-semibold mt-1 block">{{ $message }}</span> @enderror
                                     </div>

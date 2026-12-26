@@ -9,6 +9,7 @@
         'orders' => $isAr ? 'الطلبات والاستثناءات' : 'Orders & Exceptions',
         'sms-settings' => $isAr ? 'قوالب SMS والإعدادات' : 'SMS & Settings',
         'contacts' => $isAr ? 'رسائل التواصل' : 'Contact Messages',
+        'backups' => $isAr ? 'النسخ الاحتياطي لقاعدة البيانات' : 'Database Backups',
     ];
     $currentTitle = $sectionTitles[$activeTab] ?? $sectionTitles['overview'];
 @endphp
@@ -724,23 +725,43 @@
     {{-- ==================== ORDERS & EXCEPTIONS TAB ==================== --}}
     @elseif($activeTab === 'orders')
         <div class="bg-white rounded-2xl border border-sanad-border overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-sanad-border flex items-center justify-between">
+                <span class="font-extrabold text-sanad-primary text-sm">
+                    📋 {{ $isAr ? 'كافة الطلبات والاستثناءات' : 'All Orders & Exceptions' }}
+                    <span class="text-xs text-slate-400 font-bold ltr-num">({{ $recentOrders->count() }})</span>
+                </span>
+            </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-xs sm:text-sm">
                     <thead class="bg-sanad-surface text-xs text-slate-500">
                         <tr>
                             <th class="px-4 py-3 text-start">{{ $isAr ? 'الطلب' : 'Order' }}</th>
                             <th class="px-4 py-3 text-start">{{ $isAr ? 'المحافظة' : 'Gov' }}</th>
+                            <th class="px-4 py-3 text-center">{{ $isAr ? 'الإجمالي (NIS ₪)' : 'Total (NIS ₪)' }}</th>
                             <th class="px-4 py-3 text-center">{{ $isAr ? 'الدفع / التسليم' : 'Status' }}</th>
                             <th class="px-4 py-3 text-start">{{ $isAr ? 'إسناد لموزع' : 'Assign Distributor' }}</th>
-                            <th class="px-4 py-3 text-end">{{ $isAr ? 'حوكمة' : 'Governance' }}</th>
+                            <th class="px-4 py-3 text-end">{{ $isAr ? 'التفاصيل والحوكمة' : 'Details & Governance' }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-sanad-border">
                         @forelse($recentOrders as $order)
-                            <tr>
-                                <td class="px-4 py-3 font-extrabold text-sanad-primary ltr-num">{{ $order->order_number }}</td>
+                            <tr class="hover:bg-sanad-surface/50 transition">
+                                <td class="px-4 py-3">
+                                    <button type="button" wire:click="viewOrderDetails({{ $order->id }})"
+                                            class="font-extrabold text-sanad-primary hover:text-sanad-gold hover:underline ltr-num text-start">
+                                        {{ $order->order_number }}
+                                    </button>
+                                    <div class="text-[11px] text-slate-500 mt-0.5">{{ $order->donor_name }}</div>
+                                </td>
                                 <td class="px-4 py-3">{{ $order->governorate?->localized('name') }}</td>
-                                <td class="px-4 py-3 text-center text-xs font-bold">{{ $order->payment_status }} / {{ $order->delivery_status }}</td>
+                                <td class="px-4 py-3 text-center font-black text-sanad-primary ltr-num">
+                                    ₪{{ number_format(round((float) $order->total_usd * $nisRate, 2), 2) }}
+                                </td>
+                                <td class="px-4 py-3 text-center text-xs font-bold">
+                                    <span class="px-2 py-0.5 rounded-full {{ $order->payment_status === 'paid' ? 'bg-sanad-emeraldLight text-sanad-emerald' : 'bg-slate-100 text-slate-600' }}">{{ $order->payment_status }}</span>
+                                    <span class="text-slate-300 mx-0.5">/</span>
+                                    <span class="px-2 py-0.5 rounded-full bg-sanad-primaryLight text-sanad-primary">{{ $order->delivery_status }}</span>
+                                </td>
                                 <td class="px-4 py-3">
                                     <div class="flex items-center gap-1.5">
                                         <select wire:model="orderDistributor.{{ $order->id }}" class="rounded-lg border border-sanad-border px-2 py-1 text-xs">
@@ -752,20 +773,211 @@
                                         <button wire:click="assignDistributor({{ $order->id }})" class="px-2.5 py-1 rounded-lg bg-sanad-primary text-white text-xs font-bold">{{ $isAr ? 'إسناد' : 'Assign' }}</button>
                                     </div>
                                 </td>
-                                <td class="px-4 py-3 text-end space-x-1 rtl:space-x-reverse">
-                                    @if($order->payment_status === 'paid' && !in_array($order->delivery_status, ['delivered_otp', 'delivered_exception'], true))
-                                        <button wire:click="approveExceptionDelivery({{ $order->id }})" class="px-2.5 py-1 rounded-lg bg-sanad-goldLight border border-sanad-gold text-sanad-primary text-xs font-bold">{{ $isAr ? 'تسليم استثنائي' : 'Exception' }}</button>
-                                        <button wire:click="refundOrder({{ $order->id }})" class="px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs font-bold">{{ $isAr ? 'استرجاع' : 'Refund' }}</button>
-                                    @endif
+                                <td class="px-4 py-3 text-end">
+                                    <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
+                                        <button type="button" wire:click="viewOrderDetails({{ $order->id }})"
+                                                class="px-3 py-1 rounded-lg bg-sanad-primaryLight text-sanad-primary text-xs font-extrabold hover:bg-sanad-primary hover:text-white transition">
+                                            👁 {{ $isAr ? 'عرض التفاصيل' : 'Details' }}
+                                        </button>
+                                        @if($order->payment_status === 'paid' && !in_array($order->delivery_status, ['delivered_otp', 'delivered_exception'], true))
+                                            <button wire:click="approveExceptionDelivery({{ $order->id }})" class="px-2.5 py-1 rounded-lg bg-sanad-goldLight border border-sanad-gold text-sanad-primary text-xs font-bold">{{ $isAr ? 'تسليم استثنائي' : 'Exception' }}</button>
+                                            <button wire:click="refundOrder({{ $order->id }})" class="px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs font-bold">{{ $isAr ? 'استرجاع' : 'Refund' }}</button>
+                                        @endif
+                                    </div>
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">{{ $isAr ? 'لا توجد طلبات بعد.' : 'No orders yet.' }}</td></tr>
+                            <tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">{{ $isAr ? 'لا توجد طلبات بعد.' : 'No orders yet.' }}</td></tr>
                         @endforelse
                     </tbody>
                 </table>
             </div>
         </div>
+
+        {{-- Full Order Details Popup Modal --}}
+        @if($viewingOrder)
+            @php
+                $voInvoiceUrl = \Illuminate\Support\Facades\URL::signedRoute('orders.invoice', ['orderNumber' => $viewingOrder->order_number]);
+            @endphp
+            <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+                 wire:click.self="closeOrderDetails"
+                 role="dialog" aria-modal="true">
+                <div class="bg-white rounded-3xl border border-sanad-border shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 relative">
+                    <!-- Modal Header -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-sanad-border pb-4">
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h3 class="text-lg font-black text-sanad-primary ltr-num">{{ $viewingOrder->order_number }}</h3>
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold {{ $viewingOrder->payment_status === 'paid' ? 'bg-sanad-emeraldLight text-sanad-emerald' : 'bg-slate-100 text-slate-600' }}">
+                                    {{ $viewingOrder->payment_status }}
+                                </span>
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-sanad-goldLight text-sanad-goldDark">
+                                    {{ $viewingOrder->delivery_status }}
+                                </span>
+                            </div>
+                            <div class="text-xs text-slate-500 mt-1 ltr-num">
+                                {{ $isAr ? 'تاريخ الإنشاء:' : 'Created:' }} {{ $viewingOrder->created_at?->format('Y-m-d H:i') }}
+                                @if($viewingOrder->paid_at)
+                                    • {{ $isAr ? 'الدفع:' : 'Paid:' }} {{ $viewingOrder->paid_at->format('Y-m-d H:i') }}
+                                @endif
+                                @if($viewingOrder->delivered_at)
+                                    • {{ $isAr ? 'التسليم:' : 'Delivered:' }} {{ $viewingOrder->delivered_at->format('Y-m-d H:i') }}
+                                @endif
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <a href="{{ $voInvoiceUrl }}" target="_blank"
+                               class="px-3.5 py-2 rounded-xl bg-sanad-primary text-white text-xs font-extrabold hover:bg-sanad-primaryDark transition">
+                                🖨 {{ $isAr ? 'عرض / طباعة الفاتورة' : 'Print Invoice' }}
+                            </a>
+                            <button type="button" wire:click="closeOrderDetails"
+                                    class="w-9 h-9 rounded-xl bg-sanad-surface border border-sanad-border text-sanad-slate font-black text-sm hover:bg-red-50 hover:text-red-600 transition">
+                                ✕
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Donor & Recipient Info Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                        <!-- Donor & Payment -->
+                        <div class="rounded-2xl bg-sanad-surface border border-sanad-border p-4 space-y-2">
+                            <div class="font-black text-sanad-primary text-sm border-b border-sanad-border pb-2">
+                                💳 {{ $isAr ? 'بيانات المانح والدفع' : 'Donor & Payment Info' }}
+                            </div>
+                            <div class="flex justify-between gap-2"><span class="text-slate-500">{{ $isAr ? 'اسم المانح' : 'Donor' }}</span><span class="font-bold">{{ $viewingOrder->donor_name ?? '—' }}</span></div>
+                            <div class="flex justify-between gap-2"><span class="text-slate-500">{{ $isAr ? 'البريد الإلكتروني' : 'Email' }}</span><span class="font-bold ltr-num">{{ $viewingOrder->donor_email ?? '—' }}</span></div>
+                            <div class="flex justify-between gap-2"><span class="text-slate-500">{{ $isAr ? 'نوع الطلب' : 'Order Type' }}</span><span class="font-bold">{{ $viewingOrder->order_type }}</span></div>
+                            <div class="flex justify-between gap-2"><span class="text-slate-500">{{ $isAr ? 'بوابة الدفع' : 'Gateway' }}</span><span class="font-bold">{{ $viewingOrder->payment_gateway ?? '—' }}</span></div>
+                            <div class="flex justify-between gap-2"><span class="text-slate-500">{{ $isAr ? 'المرجع المالي' : 'Payment Ref' }}</span><span class="font-bold ltr-num">{{ $viewingOrder->payment_reference ?? '—' }}</span></div>
+                            <div class="flex justify-between gap-2"><span class="text-slate-500">{{ $isAr ? 'إخفاء اسم المرسل' : 'Hide Sender' }}</span><span class="font-bold">{{ $viewingOrder->hide_sender ? ($isAr ? 'نعم (إهداء خفي)' : 'Yes') : ($isAr ? 'لا' : 'No') }}</span></div>
+                            @if($viewingOrder->batch)
+                                <div class="flex justify-between gap-2"><span class="text-slate-500">{{ $isAr ? 'دفعة المؤسسة' : 'Org Batch' }}</span><span class="font-bold ltr-num">{{ $viewingOrder->batch->batch_code }}</span></div>
+                            @endif
+                        </div>
+
+                        <!-- Recipient & Delivery -->
+                        <div class="rounded-2xl bg-sanad-surface border border-sanad-border p-4 space-y-2">
+                            <div class="font-black text-sanad-primary text-sm border-b border-sanad-border pb-2">
+                                📍 {{ $isAr ? 'بيانات المستلم والتوصيل' : 'Recipient & Delivery Info' }}
+                            </div>
+                            <div class="flex justify-between gap-2">
+                                <span class="text-slate-500">{{ $isAr ? 'نمط الإهداء' : 'Mode' }}</span>
+                                <span class="font-extrabold text-sanad-goldDark">{{ $viewingOrder->isBlindPool() ? ($isAr ? 'لا أعرف عائلة معينة (Blind Pool)' : 'Blind Pool') : ($isAr ? 'مستفيد محدد' : 'Specific Recipient') }}</span>
+                            </div>
+                            @if($viewingOrder->isBlindPool() && $viewingOrder->beneficiary)
+                                <div class="flex justify-between gap-2"><span class="text-slate-500">{{ $isAr ? 'رمز الأسرة الموثقة' : 'Pool Code' }}</span><span class="font-black text-sanad-primary ltr-num">{{ $viewingOrder->beneficiary->code }}</span></div>
+                                <div class="flex justify-between gap-2"><span class="text-slate-500">{{ $isAr ? 'اسم المستفيد (للمدير)' : 'Name (Admin)' }}</span><span class="font-bold">{{ $viewingOrder->beneficiary->full_name_encrypted }}</span></div>
+                                <div class="flex justify-between gap-2"><span class="text-slate-500">{{ $isAr ? 'جوال المستفيد (للمدير)' : 'Phone (Admin)' }}</span><span class="font-bold ltr-num">{{ $viewingOrder->beneficiary->phone_encrypted }}</span></div>
+                            @else
+                                <div class="flex justify-between gap-2"><span class="text-slate-500">{{ $isAr ? 'اسم المستفيد' : 'Recipient' }}</span><span class="font-bold">{{ $viewingOrder->recipient_name_encrypted ?? '—' }}</span></div>
+                                <div class="flex justify-between gap-2"><span class="text-slate-500">{{ $isAr ? 'رقم الجوال' : 'Phone' }}</span><span class="font-bold ltr-num">{{ $viewingOrder->recipient_phone_encrypted ?? '—' }}</span></div>
+                            @endif
+                            <div class="flex justify-between gap-2"><span class="text-slate-500">{{ $isAr ? 'المحافظة' : 'Governorate' }}</span><span class="font-bold">{{ $viewingOrder->governorate?->localized('name') ?? '—' }}</span></div>
+                            @if($viewingOrder->city)
+                                <div class="flex justify-between gap-2"><span class="text-slate-500">{{ $isAr ? 'المدينة / الحي' : 'City' }}</span><span class="font-bold">{{ $viewingOrder->city->localized('name') }}</span></div>
+                            @endif
+                            @if($viewingOrder->pickupPoint)
+                                <div class="flex justify-between gap-2"><span class="text-slate-500">{{ $isAr ? 'نقطة الاستلام' : 'Pickup Point' }}</span><span class="font-bold text-sanad-emerald">{{ $viewingOrder->pickupPoint->localized('name') }}</span></div>
+                            @elseif($viewingOrder->recipient_address_encrypted)
+                                <div class="flex justify-between gap-2"><span class="text-slate-500">{{ $isAr ? 'العنوان التفصيلي' : 'Address' }}</span><span class="font-semibold text-end">{{ $viewingOrder->recipient_address_encrypted }}</span></div>
+                            @endif
+                            <div class="flex justify-between gap-2"><span class="text-slate-500">{{ $isAr ? 'الموزع / المتجر المسند' : 'Assigned Store' }}</span><span class="font-bold text-sanad-primary">{{ $viewingOrder->distributor?->name ?? ($isAr ? 'غير مسند بعد' : 'Unassigned') }}</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Purchased Items & Custom Basket Contents -->
+                    <div class="rounded-2xl border border-sanad-border overflow-hidden">
+                        <div class="px-4 py-2.5 bg-sanad-primaryLight/70 font-black text-xs text-sanad-primary">
+                            🎁 {{ $isAr ? 'تفاصيل السلال والأصناف المشتراة' : 'Purchased Items & Custom Components' }}
+                        </div>
+                        <table class="w-full text-xs">
+                            <thead class="bg-sanad-surface text-slate-500">
+                                <tr>
+                                    <th class="px-4 py-2.5 text-start">{{ $isAr ? 'الصنف / السلة' : 'Item' }}</th>
+                                    <th class="px-4 py-2.5 text-center">{{ $isAr ? 'الكمية' : 'Qty' }}</th>
+                                    <th class="px-4 py-2.5 text-end">{{ $isAr ? 'سعر الوحدة (₪)' : 'Unit (₪)' }}</th>
+                                    <th class="px-4 py-2.5 text-end">{{ $isAr ? 'الإجمالي (₪)' : 'Subtotal (₪)' }}</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-sanad-border">
+                                @foreach($viewingOrder->items as $ordItem)
+                                    <tr>
+                                        <td class="px-4 py-2.5">
+                                            <div class="font-extrabold text-sanad-primary">{{ $ordItem->localizedSnapshotName() }}</div>
+                                            @if(!empty($ordItem->custom_components_json) && is_array($ordItem->custom_components_json))
+                                                <div class="mt-1.5 flex flex-wrap gap-1.5">
+                                                    @foreach($ordItem->custom_components_json as $cc)
+                                                        <span class="px-2 py-0.5 rounded-md bg-sanad-surface border border-sanad-border text-[10px] font-bold text-slate-600">
+                                                            {{ $isAr ? ($cc['label_ar'] ?? '') : ($cc['label_en'] ?? '') }} × {{ $cc['qty'] ?? 1 }}
+                                                        </span>
+                                                    @endforeach
+                                                </div>
+                                            @endif
+                                        </td>
+                                        <td class="px-4 py-2.5 text-center font-bold ltr-num">{{ $ordItem->quantity }}</td>
+                                        <td class="px-4 py-2.5 text-end ltr-num">₪{{ number_format(round((float) $ordItem->unit_price_usd_snapshot * $nisRate, 2), 2) }}</td>
+                                        <td class="px-4 py-2.5 text-end font-black ltr-num">₪{{ number_format(round((float) $ordItem->line_total_usd_snapshot * $nisRate, 2), 2) }}</td>
+                                    </tr>
+                                @endforeach
+                                @if($viewingOrder->packaging)
+                                    <tr>
+                                        <td class="px-4 py-2.5 font-semibold text-slate-700">
+                                            {{ $isAr ? 'التغليف: ' : 'Packaging: ' }}{{ $isAr ? $viewingOrder->packaging->packaging_name_ar_snapshot : $viewingOrder->packaging->packaging_name_en_snapshot }}
+                                        </td>
+                                        <td class="px-4 py-2.5 text-center ltr-num">1</td>
+                                        <td class="px-4 py-2.5 text-end ltr-num">₪{{ number_format(round((float) $viewingOrder->packaging->price_usd_snapshot * $nisRate, 2), 2) }}</td>
+                                        <td class="px-4 py-2.5 text-end font-bold ltr-num">₪{{ number_format(round((float) $viewingOrder->packaging->price_usd_snapshot * $nisRate, 2), 2) }}</td>
+                                    </tr>
+                                @endif
+                                <tr>
+                                    <td colspan="3" class="px-4 py-2.5 font-semibold text-slate-600">{{ $isAr ? 'رسوم التوصيل' : 'Delivery Fee' }}</td>
+                                    <td class="px-4 py-2.5 text-end font-bold ltr-num">₪{{ number_format(round((float) $viewingOrder->delivery_fee_usd * $nisRate, 2), 2) }}</td>
+                                </tr>
+                            </tbody>
+                            <tfoot class="bg-sanad-goldLight/80 border-t border-sanad-gold/40">
+                                <tr>
+                                    <td colspan="3" class="px-4 py-3 font-black text-sanad-primary text-sm">{{ $isAr ? 'الإجمالي النهائي للطلب' : 'Grand Total' }}</td>
+                                    <td class="px-4 py-3 text-end font-black text-sanad-primary text-base ltr-num">
+                                        ₪{{ number_format(round((float) $viewingOrder->total_usd * $nisRate, 2), 2) }}
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <!-- Gift Message & Blind OTP Verification Status -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                        @if($viewingOrder->gift_message)
+                            <div class="rounded-2xl bg-sanad-goldLight/60 border border-sanad-gold/40 p-4">
+                                <div class="font-extrabold text-sanad-goldDark mb-1">💌 {{ $isAr ? 'رسالة بطاقة الإهداء' : 'Gift Card Message' }}</div>
+                                <p class="text-slate-700 leading-relaxed">{{ $viewingOrder->gift_message }}</p>
+                            </div>
+                        @endif
+
+                        @if($viewingOrder->verification)
+                            <div class="rounded-2xl bg-sanad-emeraldLight/55 border border-sanad-emerald/35 p-4 space-y-1.5">
+                                <div class="font-extrabold text-sanad-emerald">🔐 {{ $isAr ? 'حالة التوثيق (Blind OTP)' : 'Verification Status (Blind OTP)' }}</div>
+                                <div><span class="text-slate-500">{{ $isAr ? 'طريقة التحقق:' : 'Method:' }}</span> <span class="font-bold">{{ $viewingOrder->verification->verification_method }}</span></div>
+                                <div><span class="text-slate-500">{{ $isAr ? 'عدد المحاولات:' : 'Attempts:' }}</span> <span class="font-bold ltr-num">{{ $viewingOrder->verification->attempts_count }}</span></div>
+                                @if($viewingOrder->verification->verified_at)
+                                    <div><span class="text-slate-500">{{ $isAr ? 'وقت التوثيق:' : 'Verified At:' }}</span> <span class="font-bold ltr-num">{{ $viewingOrder->verification->verified_at->format('Y-m-d H:i') }}</span></div>
+                                @endif
+                                @if($viewingOrder->verification->exception_reason)
+                                    <div class="text-sanad-goldDark font-bold">{{ $isAr ? 'سبب التسليم الاستثنائي:' : 'Exception Reason:' }} {{ $viewingOrder->verification->exception_reason }}</div>
+                                @endif
+                            </div>
+                        @endif
+                    </div>
+
+                    <div class="flex items-center justify-end pt-2 border-t border-sanad-border">
+                        <button type="button" wire:click="closeOrderDetails"
+                                class="px-5 py-2.5 rounded-xl bg-sanad-surface border border-sanad-border text-xs font-extrabold text-sanad-slate hover:border-sanad-primary transition">
+                            {{ $isAr ? 'إغلاق' : 'Close' }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        @endif
 
     {{-- ==================== SMS & SETTINGS TAB ==================== --}}
     @elseif($activeTab === 'sms-settings')
@@ -826,6 +1038,116 @@
                     @endforelse
                 </tbody>
             </table>
+        </div>
+
+    {{-- ==================== DATABASE BACKUPS TAB ==================== --}}
+    @elseif($activeTab === 'backups')
+        <!-- Create Backup Action Card -->
+        <div class="bg-white rounded-2xl border border-sanad-border p-6 space-y-4 shadow-sm">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                    <h2 class="text-base font-black text-sanad-primary">
+                        🗄 {{ $isAr ? 'النسخ الاحتياطي لقاعدة بيانات النظام' : 'System Database Backup Manager' }}
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-1 leading-relaxed max-w-2xl">
+                        {{ $isAr
+                            ? 'قم بإنشاء نسخة احتياطية كاملة (SQL Dump) لجميع جداول وبيانات منصة هديتي وحفظها بأمان داخل أرشيف الموقع (storage/app/backups) أو تحميلها مباشرة على جهازك.'
+                            : 'Generate a full SQL backup of all Hadeyati database tables, keep an archive inside the site, or download directly to your computer.' }}
+                    </p>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-sanad-emeraldLight text-sanad-emerald text-[11px] font-extrabold">
+                    🔒 {{ $isAr ? 'مشفّر ومعزول لمدير النظام فقط' : 'Admin-Only Protected Archive' }}
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-3 border-t border-sanad-border items-end">
+                <div class="md:col-span-6">
+                    <label class="block text-xs font-bold text-slate-600 mb-1">
+                        {{ $isAr ? 'ملاحظة على النسخة (اختياري)' : 'Backup Note (Optional)' }}
+                    </label>
+                    <input type="text" wire:model="backupNote"
+                           placeholder="{{ $isAr ? 'مثال: نسخة قبل تحديث السلال أو إغلاق حملة شهر رمضان...' : 'e.g. Pre-update snapshot...' }}"
+                           class="w-full rounded-xl border border-sanad-border bg-sanad-surface px-3.5 py-2.5 text-xs font-semibold">
+                </div>
+                <div class="md:col-span-3">
+                    <button type="button" wire:click="createDatabaseBackup" wire:loading.attr="disabled"
+                            class="w-full py-2.5 px-4 rounded-xl bg-sanad-primary text-white text-xs font-extrabold hover:bg-sanad-primaryDark transition shadow-sm">
+                        <span wire:loading.remove wire:target="createDatabaseBackup">💾 {{ $isAr ? 'حفظ نسخة داخل الموقع' : 'Save Inside Site' }}</span>
+                        <span wire:loading wire:target="createDatabaseBackup">{{ $isAr ? 'جاري النسخ...' : 'Backing up...' }}</span>
+                    </button>
+                </div>
+                <div class="md:col-span-3">
+                    <button type="button" wire:click="createAndDownloadBackup" wire:loading.attr="disabled"
+                            class="w-full py-2.5 px-4 rounded-xl bg-sanad-gold text-white text-xs font-extrabold hover:bg-sanad-goldDark transition shadow-sm">
+                        <span wire:loading.remove wire:target="createAndDownloadBackup">⬇ {{ $isAr ? 'نسخ وتحميل على الجهاز' : 'Backup & Download' }}</span>
+                        <span wire:loading wire:target="createAndDownloadBackup">{{ $isAr ? 'جاري التجهيز...' : 'Preparing...' }}</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Saved Backups History Archive Table -->
+        <div class="bg-white rounded-2xl border border-sanad-border overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-sanad-border flex items-center justify-between">
+                <span class="font-extrabold text-sanad-primary text-sm">
+                    📂 {{ $isAr ? 'سجل النسخ الاحتياطية السابقة المحفوظة داخل الموقع' : 'Saved Database Backups Archive' }}
+                    <span class="text-xs text-slate-400 font-bold ltr-num">({{ count($backupsList) }})</span>
+                </span>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-xs sm:text-sm">
+                    <thead class="bg-sanad-surface text-xs text-slate-500">
+                        <tr>
+                            <th class="px-4 py-3 text-start">{{ $isAr ? 'اسم الملف' : 'Backup File' }}</th>
+                            <th class="px-4 py-3 text-start">{{ $isAr ? 'التاريخ والوقت' : 'Created At' }}</th>
+                            <th class="px-4 py-3 text-center">{{ $isAr ? 'الحجم' : 'Size' }}</th>
+                            <th class="px-4 py-3 text-center">{{ $isAr ? 'الجداول / السجلات' : 'Tables / Rows' }}</th>
+                            <th class="px-4 py-3 text-start">{{ $isAr ? 'ملاحظة / بواسطة' : 'Note / By' }}</th>
+                            <th class="px-4 py-3 text-end">{{ $isAr ? 'إجراءات' : 'Actions' }}</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-sanad-border">
+                        @forelse($backupsList as $bk)
+                            <tr class="hover:bg-sanad-surface/50 transition">
+                                <td class="px-4 py-3 font-extrabold text-sanad-primary ltr-num">{{ $bk['filename'] }}</td>
+                                <td class="px-4 py-3 text-slate-600 ltr-num text-xs">{{ $bk['created_at'] }}</td>
+                                <td class="px-4 py-3 text-center">
+                                    <span class="px-2.5 py-0.5 rounded-full bg-sanad-primaryLight text-sanad-primary font-extrabold text-xs ltr-num">
+                                        {{ $bk['size_human'] }}
+                                    </span>
+                                </td>
+                                <td class="px-4 py-3 text-center text-xs font-bold text-slate-600 ltr-num">
+                                    {{ $bk['tables_count'] ? ($bk['tables_count'] . ' / ' . number_format($bk['rows_count'])) : '—' }}
+                                </td>
+                                <td class="px-4 py-3 text-xs">
+                                    <div class="font-bold text-slate-700">{{ $bk['note'] ?: '—' }}</div>
+                                    <div class="text-[11px] text-slate-400">{{ $bk['created_by'] }}</div>
+                                </td>
+                                <td class="px-4 py-3 text-end">
+                                    <div class="inline-flex items-center gap-1.5">
+                                        <a href="{{ route('admin.backups.download', ['filename' => $bk['filename']]) }}"
+                                           class="px-3 py-1.5 rounded-xl bg-sanad-emeraldLight text-sanad-emerald text-xs font-extrabold hover:bg-sanad-emerald hover:text-white transition">
+                                            ⬇ {{ $isAr ? 'تحميل' : 'Download' }}
+                                        </a>
+                                        <button type="button"
+                                                wire:click="deleteDatabaseBackup('{{ $bk['filename'] }}')"
+                                                wire:confirm="{{ $isAr ? 'هل أنت متأكد من حذف هذه النسخة الاحتياطية من الأرشيف؟' : 'Delete this backup file from archive?' }}"
+                                                class="px-3 py-1.5 rounded-xl bg-red-50 text-red-600 border border-red-200 text-xs font-extrabold hover:bg-red-600 hover:text-white transition">
+                                            🗑 {{ $isAr ? 'حذف' : 'Delete' }}
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="6" class="px-4 py-10 text-center text-slate-400 text-xs">
+                                    {{ $isAr ? 'لا توجد نسخ احتياطية محفوظة بعد. اضغط «حفظ نسخة داخل الموقع» أو «نسخ وتحميل على الجهاز» للبدء.' : 'No backups saved yet. Click Save Inside Site or Backup & Download to create your first backup.' }}
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
         </div>
     @endif
 </div>

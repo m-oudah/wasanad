@@ -32,7 +32,7 @@ class InvoiceController extends Controller
 
         return response($html, 200, [
             'Content-Type' => 'text/html; charset=UTF-8',
-            'Content-Disposition' => 'attachment; filename="wasanad-invoice-' . $order->order_number . '.html"',
+            'Content-Disposition' => 'attachment; filename="hadeyati-invoice-' . $order->order_number . '.html"',
         ]);
     }
 }
